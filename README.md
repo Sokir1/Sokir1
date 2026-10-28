@@ -1,33 +1,80 @@
-# Hola, soy Sokir1
+<p align="center">
+  <img src="assets/header.svg" alt="Sokir1 — Software developer · Java, Web y Android" width="100%">
+</p>
 
-### Desarrollo de aplicaciones · Web y escritorio
+<p align="center">
+  <strong>Aplicaciones para organizar información, gestionar inventarios y resolver tareas cotidianas.</strong><br>
+  Java · Spring Boot · JavaScript · SQL · Android
+</p>
 
-Construyo proyectos para practicar diseño de interfaces, arquitectura en capas y bases de datos. Este perfil reúne aplicaciones con código, instrucciones de instalación y verificaciones reproducibles.
+<p align="center">
+  <a href="mailto:leanderleander19@gmail.com">Contacto</a> ·
+  <a href="#proyectos-destacados">Proyectos</a> ·
+  <a href="docs/PROJECTS.md">Decisiones técnicas</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
----
+## Hola, soy Sokir1
+
+Desarrollo aplicaciones web, de escritorio y Android. Mi portafolio reúne proyectos de inventario, asistencia y organización de libros, con especial interés en Java y bases de datos relacionales.
+
+**Busco oportunidades laborales en desarrollo de software.** Aquí puedes revisar el código, las decisiones técnicas y cómo ejecutar cada proyecto.
 
 ## Proyectos destacados
 
-| Proyecto | Qué resuelve | Tecnologías |
-| --- | --- | --- |
-| [Librería Magna](https://github.com/Sokir1/libreria-magna) | Organización de libros y seguimiento de lecturas | JavaScript · Express · PostgreSQL |
-| [Química Andina](https://github.com/Sokir1/quimica-andina) | Registro de asistencia y reportes administrativos | Java · Swing · JDBC · MariaDB |
-| [Emporio](https://github.com/Sokir1/emporio-mvp) | Ventas, inventario por lotes y control de bodega | Java · Spring Boot · MariaDB · C# · WebView2 |
+### 01 / Emporio — ventas e inventario por lotes
 
-## Mi enfoque
+Aplicación con interfaz web y escritorio Windows para registrar ventas, gestionar bodega y consultar vencimientos.
 
-- Separar interfaz, reglas de negocio y acceso a datos.
-- Documentar cómo instalar y verificar cada proyecto.
-- Mejorar validaciones, configuración y manejo de contraseñas.
-- Mostrar el alcance real del trabajo y los próximos pasos.
+**Java · Spring Boot · Spring Security · JPA · MariaDB · Thymeleaf · C# / WebView2**
 
-## Tecnologías presentes en mis proyectos
+- Descuento de existencias por vencimiento (FEFO), movimientos y trazabilidad por lote.
+- Operaciones transaccionales y pruebas de reglas de inventario en un módulo independiente.
+- [Código e instalación](https://github.com/Sokir1/emporio-mvp) · [Pruebas](https://github.com/Sokir1/emporio-mvp/tree/main/verification) · [CI](https://github.com/Sokir1/emporio-mvp/actions)
 
-![Java](https://img.shields.io/badge/Java-244b6b?style=flat-square&logo=openjdk&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-f7df1e?style=flat-square&logo=javascript&logoColor=222)
-![Node.js](https://img.shields.io/badge/Node.js-3c873a?style=flat-square&logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white)
-![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white)
+### 02 / Librería Magna — biblioteca personal
 
-Explora los repositorios destacados para ver decisiones técnicas, funcionalidades y pruebas.
+Aplicación web para organizar libros, registrar el progreso de lectura y administrar usuarios.
 
+**JavaScript · Node.js · Express · PostgreSQL · HTML · CSS**
+
+- Registro, sesiones, perfiles, catálogo personal y estados de lectura.
+- Separación entre rutas, controladores y servicios; pruebas HTTP y configuración de ejemplo.
+- [Código e instalación](https://github.com/Sokir1/libreria-magna) · [Pruebas](https://github.com/Sokir1/libreria-magna/blob/main/backend/test/http.test.js) · [CI](https://github.com/Sokir1/libreria-magna/actions)
+
+### 03 / Química Andina — control de asistencia
+
+Aplicación de escritorio para marcar jornadas y consultar asistencia, atrasos e inasistencias.
+
+**Java · Swing · JDBC · MariaDB**
+
+- Roles de administrador y trabajador, gestión de turnos y validaciones de marcación.
+- Arquitectura en capas, contraseñas PBKDF2 y pruebas de reglas sin base de datos.
+- [Código e instalación](https://github.com/Sokir1/quimica-andina) · [Pruebas](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/Pruebas.java) · [CI](https://github.com/Sokir1/quimica-andina/actions)
+
+### 04 / Comercializadora Ángel — inventario Android
+
+Aplicación Android con almacenamiento local para gestionar productos, categorías, proveedores y movimientos de bodega.
+
+**Java · Android SDK · SQLite · Material Components**
+
+- Stock almacenado en gramos enteros, SKU único y bajas lógicas que conservan el historial.
+- Transacciones y pruebas instrumentadas de inventario y migraciones de base de datos.
+- [Código e instalación](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite) · [Pruebas](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/androidTest/java/com/example/sqlite/InventarioDatabaseTest.java)
+
+## Cómo trabajo
+
+| Enfoque | Dónde verlo |
+| --- | --- |
+| Separación de responsabilidades | Servicios y repositorios en Emporio; controladores y servicios en Magna; DAO en Química Andina |
+| Integridad de los datos | Transacciones, restricciones SQL, migraciones y validaciones de stock |
+| Verificación | Pruebas y workflows consultables desde cada proyecto |
+| Documentación | Instalación, configuración y límites actuales descritos en los README |
+
+Los repositorios incluyen proyectos de aprendizaje y portafolio. El alcance, las limitaciones y las mejoras pendientes se explican en cada uno.
+
+## Conversemos
+
+¿Tienes una oportunidad en desarrollo Java, web o Android? Escríbeme a **[leanderleander19@gmail.com](mailto:leanderleander19@gmail.com)** y conversemos sobre el puesto y los proyectos.
+
+<sub>[Guía para ampliar este portafolio](docs/PORTFOLIO.md) · [Plantilla de proyecto](docs/PROJECT_README_TEMPLATE.md)</sub>
