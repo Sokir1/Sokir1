@@ -1,6 +1,6 @@
 # Proyectos: problemas, decisiones y evidencia
 
-Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a la rama por defecto (`main`) de cada repositorio; el inventario Android conserva `master` porque no forma parte de la release v3.0.0.
+Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a la rama por defecto (`main`) de cada repositorio; el inventario Android conserva `master` porque no forma parte de la release v3.0.0. Las releases `v3.0.0` de los tres proyectos backend están publicadas en GitHub: [Emporio](https://github.com/Sokir1/emporio-mvp/releases/tag/v3.0.0), [Librería Magna](https://github.com/Sokir1/libreria-magna/releases/tag/v3.0.0) y [Química Andina](https://github.com/Sokir1/quimica-andina/releases/tag/v3.0.0).
 
 | Proyecto | El problema difícil | Mecanismo central | Empezar por |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Esta página no repite el perfil. Explica **por qué** cada sistema está constr
 
 | Evidencia | Resultado |
 | --- | --- |
-| Suite rápida de `verification` sobre H2 | **227+ pruebas**, 0 fallos |
+| Suite rápida de `verification` sobre H2 | **232 pruebas**, 0 fallos |
 | Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT` |
 | SpotBugs (`effort=Max`) | **0 hallazgos** |
 | JaCoCo | **89,4 % de líneas** y **86,5 % de instrucciones** |
@@ -290,6 +290,6 @@ npm run test:e2e
 ./gradlew connectedDebugAndroidTest
 ```
 
-Los conteos que aparecen en el perfil salen de estas suites: **227+** en Emporio, **219** en Magna más **4/4** E2E, **145** rápidas y **173** con integración en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
+Los conteos que aparecen en el perfil salen de estas suites: **232** en Emporio, **219** en Magna más **4/4** E2E, **145** rápidas y **173** con integración en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
 
 [Volver al perfil](../README.md) · [Versión en inglés del perfil](../README.en.md)
