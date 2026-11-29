@@ -15,7 +15,7 @@
 
 Desarrollador de software en **Ovalle, Chile**. Me interesa el punto donde el producto se vuelve difícil: cuando dos personas venden el último lote al mismo tiempo, cuando una salida de bodega no puede dejar stock negativo, cuando una regla de asistencia tiene que ser exacta al segundo.
 
-Trabajo con **Java / Spring Boot**, **SQL** y **Node.js**, y también construyo aplicaciones **Android**. Los cuatro proyectos de abajo son sistemas completos: esquema versionado, pruebas automatizadas, integración continua y decisiones de arquitectura documentadas. No son maquetas; cada sección enlaza al código y a la evidencia para que puedas revisarla.
+Trabajo con **Java / Spring Boot**, **SQL** y **Node.js**, y también construyo aplicaciones **Android**. Los tres proyectos backend están en la release v3.0.0, con integración continua y decisiones de arquitectura documentadas; el inventario Android queda fuera de esa release y conserva su estado de `master`, con su propio esquema SQLite y pruebas instrumentadas. No son maquetas: cada sección enlaza al código y a la evidencia para que puedas revisarla.
 
 **Busco un rol backend, full-stack o mobile donde pueda hacerme cargo de sistemas con datos reales.** Si tienes una oportunidad, escríbeme a **[leanderleander19@gmail.com](mailto:leanderleander19@gmail.com)**.
 
@@ -79,7 +79,7 @@ Aplicación Android para la bodega: productos, categorías, proveedores, usuario
 - **Precisión de un gramo.** El stock se persiste en gramos enteros; la interfaz captura kilogramos con hasta tres decimales y la migración v6 convierte los saldos heredados con `CAST(round(stock * 1000) AS INTEGER)`. El esquema refuerza la invariante con `CHECK (typeof(stock_actual) = 'integer' AND stock_actual >= 0)`.
 - **SKU único sin distinguir mayúsculas.** `sku_codigo TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK(length(trim(sku_codigo)) > 0)`: `abc` y `ABC` son el mismo SKU, y el catálogo no acepta códigos vacíos.
 - **Movimiento y stock en una transacción.** `DBHelper.registrarMovimiento` actualiza el saldo y luego inserta el movimiento; si falla una validación, una referencia o el rango de stock, se revierte todo. El proveedor solo se admite en entradas y las bajas son lógicas para conservar el historial.
-- **Pruebas sobre la base real.** Ocho pruebas instrumentadas crean sus propias bases y verifican precisión, unicidad de SKU, movimientos atómicos, bajas lógicas y la migración v5 → v6. La release v3 suma 51 pruebas JVM de reglas puras, CI, CodeQL y cinco ADR.
+- **Pruebas sobre la base real.** Ocho pruebas instrumentadas crean sus propias bases y verifican precisión, unicidad de SKU, movimientos atómicos, bajas lógicas y la migración v5 → v6. El repositorio queda en su estado de `master` y no forma parte de la release v3: no tiene un workflow de CI configurado y las pruebas requieren un emulador o dispositivo.
 
 [Repositorio](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite) · [DBHelper](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/main/java/com/example/sqlite/DBHelper.java) · [Esquema](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/docs/esquema.sql) · [Pruebas instrumentadas](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/androidTest/java/com/example/sqlite/InventarioDatabaseTest.java)
 
@@ -102,7 +102,7 @@ Cada proyecto se puede ejecutar y comprobar por separado. Estos son los comandos
 | Emporio | `./mvnw -f verification/pom.xml verify` | 157 pruebas sobre H2 y reporte JaCoCo; la integración con MariaDB 11.4 se ejecuta aparte con Testcontainers |
 | Librería Magna | `cd backend && npm ci && npm test` | 129 tests: 103 corren sin base y 26 se activan con `TEST_DATABASE_URL` apuntando a PostgreSQL 16 |
 | Química Andina | `./mvnw verify` y `./mvnw verify -Pintegration` | 41 pruebas unitarias, JaCoCo y SpotBugs; el perfil `integration` agrega 9 pruebas de DAO sobre H2 (50 en total) |
-| Inventario Android | `./gradlew test` y `./gradlew connectedDebugAndroidTest` | Reglas JVM (release v3) y 8 pruebas instrumentadas que necesitan emulador o dispositivo |
+| Inventario Android | `./gradlew connectedDebugAndroidTest` | 8 pruebas instrumentadas que necesitan emulador o dispositivo; el repositorio no tiene CI configurado |
 
 ## Alcance
 

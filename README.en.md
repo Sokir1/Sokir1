@@ -15,7 +15,7 @@
 
 I'm a software developer based in **Ovalle, Chile**. I care about the point where a product gets hard: when two people sell the last lot at the same time, when a warehouse movement must never leave negative stock, when an attendance rule has to be exact to the second.
 
-I work with **Java / Spring Boot**, **SQL** and **Node.js**, and I also build **Android** applications. The four projects below are complete systems: versioned schemas, automated tests, continuous integration and documented architecture decisions. They are not mockups; every section links to the code and the evidence so you can inspect it.
+I work with **Java / Spring Boot**, **SQL** and **Node.js**, and I also build **Android** applications. The three backend projects are part of the v3.0.0 release, with continuous integration and documented architecture decisions; the Android inventory app stays outside that release in its `master` state, with its own SQLite schema and instrumented tests. They are not mockups: every section links to the code and the evidence so you can inspect it.
 
 **I'm looking for a backend, full-stack or mobile role where I can own systems that handle real data.** If you have an opportunity, email me at **[leanderleander19@gmail.com](mailto:leanderleander19@gmail.com)**.
 
@@ -79,7 +79,7 @@ An Android application for the warehouse: products, categories, suppliers, users
 - **One-gram precision.** Stock is persisted as integer grams; the UI captures kilograms with up to three decimals, and the v6 migration converts legacy balances with `CAST(round(stock * 1000) AS INTEGER)`. The schema enforces the invariant with `CHECK (typeof(stock_actual) = 'integer' AND stock_actual >= 0)`.
 - **Case-insensitive unique SKU.** `sku_codigo TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK(length(trim(sku_codigo)) > 0)`: `abc` and `ABC` are the same SKU, and empty codes are rejected.
 - **Stock and movement in one transaction.** `DBHelper.registrarMovimiento` updates the balance and then inserts the movement; if a validation, a reference or the stock range fails, the whole transaction rolls back. Suppliers are only allowed on entries, and deletes are logical so history survives.
-- **Tests against the real database.** Eight instrumented tests create their own databases and verify precision, SKU uniqueness, atomic movements, logical deletes and the v5 → v6 migration. The v3 release adds 51 JVM tests for pure rules, CI, CodeQL and five ADRs.
+- **Tests against the real database.** Eight instrumented tests create their own databases and verify precision, SKU uniqueness, atomic movements, logical deletes and the v5 → v6 migration. The repository stays in its `master` state and is not part of the v3 release: it has no CI workflow configured, and the tests require an emulator or device.
 
 [Repository](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite) · [DBHelper](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/main/java/com/example/sqlite/DBHelper.java) · [Schema](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/docs/esquema.sql) · [Instrumented tests](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/androidTest/java/com/example/sqlite/InventarioDatabaseTest.java)
 
@@ -102,7 +102,7 @@ Each project can be run and checked on its own. These are the commands I use:
 | Emporio | `./mvnw -f verification/pom.xml verify` | 157 tests on H2 and a JaCoCo report; MariaDB 11.4 integration runs separately with Testcontainers |
 | Librería Magna | `cd backend && npm ci && npm test` | 129 tests: 103 run without a database and 26 activate when `TEST_DATABASE_URL` points to PostgreSQL 16 |
 | Química Andina | `./mvnw verify` and `./mvnw verify -Pintegration` | 41 unit tests, JaCoCo and SpotBugs; the `integration` profile adds 9 DAO tests on H2 (50 total) |
-| Android inventory | `./gradlew test` and `./gradlew connectedDebugAndroidTest` | JVM rules (v3 release) and 8 instrumented tests that need an emulator or device |
+| Android inventory | `./gradlew connectedDebugAndroidTest` | 8 instrumented tests that need an emulator or device; the repository has no CI configured |
 
 ## Scope
 

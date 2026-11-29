@@ -45,7 +45,7 @@ Agregar LinkedIn y CV solo cuando el titular facilite enlaces públicos correcto
 - [ ] Añadir nombre profesional y LinkedIn verificados.
 - [ ] Incorporar capturas reales al inventario Android y una demostración breve de Emporio: entrada de lote, venta, descuento y movimiento.
 - [ ] Ejecutar las pruebas instrumentadas de Android en un emulador compatible y registrar la salida.
-- [ ] Publicar la release v3.0.0 de los cuatro proyectos y actualizar los enlaces si cambia alguna rama.
+- [ ] Publicar la release v3.0.0 de los tres proyectos backend y actualizar los enlaces si cambia alguna rama.
 - [ ] Emporio: tablero de Grafana con alertas y umbral de cobertura que bloquee el build.
 - [ ] Librería Magna: regenerar la sesión al autenticar, releer el rol desde PostgreSQL y agregar auditoría de cambios de rol.
 - [ ] Química Andina: llevar los umbrales V5/V6 a la tabla `turno` y agregar una pista de auditoría para cambios manuales.

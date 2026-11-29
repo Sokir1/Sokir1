@@ -1,6 +1,6 @@
 # Proyectos: problemas, decisiones y evidencia
 
-Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a archivos de la rama por defecto de cada repositorio, salvo los casos de ingeniería, que se publican con la release v3 y quedarán en `main` al integrarse.
+Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a archivos de la rama por defecto de cada repositorio, salvo los casos de ingeniería de los tres proyectos backend, que se publican con la release v3 y quedarán en `main` al integrarse.
 
 | Proyecto | El problema difícil | Mecanismo central | Empezar por |
 | --- | --- | --- | --- |
@@ -203,11 +203,11 @@ Si `executeUpdate()` devuelve 0, se lanza una excepción de negocio. La base ref
 
 ### Límites y deuda visible
 
-- La autenticación local usa un hash propio basado en SHA-256, sin sal ni coste configurable; la release v3 no cambia ese esquema.
+- La autenticación local usa un hash propio basado en SHA-256, sin sal ni coste configurable.
 - La cuenta de demostración `admin` / `admin123` está fija en el código y debe reemplazarse antes de usar datos reales.
 - Las operaciones SQLite se ejecutan desde las Activities, en el hilo principal; separar repositorios y mover el acceso a datos fuera del hilo es la mejora pendiente.
 - No hay sincronización con Emporio ni respaldo automático.
-- La rama por defecto es `master`. La release v3 agrega CI, CodeQL, cinco ADR y 51 pruebas JVM de reglas puras; las 8 pruebas instrumentadas siguen necesitando emulador o dispositivo.
+- La rama por defecto es `master` y el último commit es `7699552`; el repositorio no forma parte de la release v3. No hay workflow de CI ni CodeQL configurados, ni ADR ni `docs/ARCHITECTURE.md`; las 8 pruebas instrumentadas requieren emulador o dispositivo.
 
 **Siguiente paso concreto.** Migrar a una función de hash específica para contraseñas, extraer un repositorio y ejecutar SQLite fuera del hilo principal, con una prueba de respaldo/restauración.
 
@@ -235,11 +235,11 @@ npm run test:integration
 ./mvnw verify
 ./mvnw verify -Pintegration
 
-# Inventario Android: reglas JVM y pruebas instrumentadas
-./gradlew test
+# Inventario Android: 8 pruebas instrumentadas (requieren emulador o dispositivo)
+# La rama master no tiene workflow de CI configurado.
 ./gradlew connectedDebugAndroidTest
 ```
 
-Los conteos que aparecen en el perfil salen de estas suites: **157** en Emporio, **129** en Magna, **50** en Química Andina (41 unitarias + 9 de DAO), **8 instrumentadas** en Android y **51 JVM** en la release v3 de Android. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
+Los conteos que aparecen en el perfil salen de estas suites: **157** en Emporio, **129** en Magna, **50** en Química Andina (41 unitarias + 9 de DAO) y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
 
 [Volver al perfil](../README.md) · [Versión en inglés del perfil](../README.en.md)
