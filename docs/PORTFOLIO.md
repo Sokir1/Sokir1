@@ -2,23 +2,24 @@
 
 ## Estructura
 
-El perfil utiliza Markdown y una cabecera SVG alojada en el propio repositorio. No requiere un servidor, un generador ni servicios externos de estadísticas. El texto alternativo y la presentación textual permiten consultar el contenido aunque no se cargue la imagen.
+El perfil usa Markdown y una cabecera SVG alojada en el propio repositorio. No requiere servidor, generador ni servicios externos de estadísticas. El texto alternativo y la presentación textual permiten leer el contenido aunque no se cargue la imagen.
 
 | Archivo | Uso |
 | --- | --- |
-| `README.md` | Presentación principal en español y cuatro proyectos destacados |
-| `README.en.md` | Versión resumida en inglés |
-| `assets/header.svg` | Identidad visual; editar el nombre aquí y en los README |
-| `docs/PROJECTS.md` | Problema, implementación, evidencia y siguiente mejora por proyecto |
+| `README.md` | Presentación principal en español, cuatro proyectos y prácticas de ingeniería |
+| `README.en.md` | Versión completa en inglés, con la misma evidencia y los mismos enlaces |
+| `assets/header.svg` | Identidad visual; editar el nombre aquí y en los dos README |
+| `docs/PROJECTS.md` | Problema, invariantes, decisiones, evidencia y límites por proyecto |
 | `docs/PROJECT_README_TEMPLATE.md` | Plantilla para documentar nuevos repositorios |
 
 ## Añadir un proyecto
 
 1. Documentar el repositorio con la [plantilla](PROJECT_README_TEMPLATE.md).
-2. Incluir instrucciones reproducibles y una captura real con datos de demostración.
-3. Añadir su caso a [PROJECTS.md](PROJECTS.md): problema, decisión técnica, código y límites.
+2. Incluir instrucciones reproducibles, comandos de verificación y una captura real con datos de demostración.
+3. Añadir su caso a [PROJECTS.md](PROJECTS.md): problema, decisión técnica, código, evidencia y límites.
 4. Elegir los cuatro proyectos más relevantes para el puesto objetivo y actualizar ambos README. El resto puede permanecer en el catálogo de casos.
-5. Revisar enlaces, nombres de ramas, versiones y resultados de CI. No incluir repositorios privados entre los enlaces para reclutadores.
+5. Revisar enlaces, nombres de ramas, versiones y resultados de CI antes de publicar. No incluir repositorios privados entre los enlaces para reclutadores.
+6. Mantener la paridad español/inglés: si cambia una cifra, un enlace o un límite, cambia en los dos idiomas.
 
 ## Configuración del perfil que queda por completar
 
@@ -26,13 +27,13 @@ Las herramientas GitHub disponibles permiten editar archivos, pero no modificar 
 
 **Nombre:** usar el nombre profesional que decida el titular. Por ahora se conserva Sokir1.
 
-**Biografía propuesta:** `Desarrollo Java, web y Android | Spring Boot, JavaScript y SQL | Busco oportunidades en desarrollo de software.`
+**Biografía propuesta:** `Desarrollo backend y datos con Java, Spring Boot, SQL y Node.js | Portafolio con pruebas, CI y ADR | Ovalle, Chile.`
 
 **Fijados, en orden:** Emporio, Librería Magna, Química Andina e Inventario Android. Ajustar el orden según la oferta laboral.
 
 | Repositorio | Descripción propuesta para About | Topics propuestos |
 | --- | --- | --- |
-| emporio-mvp | Ventas e inventario por lotes con FEFO, Spring Boot, MariaDB y cliente Windows. | java, spring-boot, mariadb, inventory-management, thymeleaf |
+| emporio-mvp | Ventas e inventario por lote con FEFO, Spring Boot, MariaDB y cliente Windows. | java, spring-boot, mariadb, inventory-management, thymeleaf |
 | libreria-magna | Biblioteca personal con catálogo, progreso de lectura y usuarios. Express y PostgreSQL. | javascript, express, postgresql, books, full-stack |
 | quimica-andina | Control de asistencia en Java Swing con roles, reportes y persistencia JDBC. | java, swing, jdbc, mariadb, attendance-management |
 | comercializadora-angel-inventario-sqlite | Inventario Android local con SQLite, movimientos y migraciones de datos. | android, java, sqlite, inventory-management |
@@ -42,14 +43,15 @@ Agregar LinkedIn y CV solo cuando el titular facilite enlaces públicos correcto
 ## Próximas mejoras, por prioridad
 
 - [ ] Añadir nombre profesional y LinkedIn verificados.
-- [ ] Incorporar capturas reales de los cuatro proyectos usando datos ficticios.
-- [ ] Grabar una demostración breve de Emporio: entrada de lote, venta, descuento y movimiento.
-- [ ] Ejecutar el inventario Android en un emulador compatible y registrar resultados de pruebas instrumentadas.
-- [ ] Añadir pruebas de integración con PostgreSQL a Magna y preparar sesiones persistentes y CSRF antes de una demo pública.
-- [ ] Mejorar la autenticación local y separación de responsabilidades del inventario Android.
-- [ ] Documentar una mejora terminada por proyecto con un antes/después verificable.
+- [ ] Incorporar capturas reales al inventario Android y una demostración breve de Emporio: entrada de lote, venta, descuento y movimiento.
+- [ ] Ejecutar las pruebas instrumentadas de Android en un emulador compatible y registrar la salida.
+- [ ] Publicar la release v3.0.0 de los cuatro proyectos y actualizar los enlaces si cambia alguna rama.
+- [ ] Emporio: tablero de Grafana con alertas y umbral de cobertura que bloquee el build.
+- [ ] Librería Magna: regenerar la sesión al autenticar, releer el rol desde PostgreSQL y agregar auditoría de cambios de rol.
+- [ ] Química Andina: llevar los umbrales V5/V6 a la tabla `turno` y agregar una pista de auditoría para cambios manuales.
+- [ ] Inventario Android: reemplazar el hash local por una función específica de contraseñas, extraer repositorios y mover SQLite fuera del hilo principal.
 
-Estas tareas son propuestas pendientes, no funcionalidades ya entregadas. La presentación facilita evaluar el trabajo; la contratación depende también del encaje con el puesto, el CV y las entrevistas.
+Estas tareas son propuestas pendientes, no funcionalidades entregadas. La presentación facilita evaluar el trabajo; la contratación depende también del encaje con el puesto, el CV y las entrevistas.
 
 ## Referencias consultadas
 
