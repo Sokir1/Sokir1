@@ -12,6 +12,12 @@ El perfil usa Markdown y una cabecera SVG alojada en el propio repositorio. No r
 | `docs/PROJECTS.md` | Problema, invariantes, decisiones, evidencia y límites por proyecto |
 | `docs/PROJECT_README_TEMPLATE.md` | Plantilla para documentar nuevos repositorios |
 
+## Estado de la release v3.0.0
+
+Los tres proyectos backend publican la release v3.0.0 y las cifras de este perfil salen de sus suites: **227+** pruebas rápidas y **5** de integración en Emporio, **219** tests más **4/4** E2E en Librería Magna, y **145** pruebas rápidas y **173** con integración en Química Andina. Los enlaces, comandos y límites se mantienen sincronizados entre `README.md`, `README.en.md` y `docs/PROJECTS.md`.
+
+`comercializadora-angel-inventario-sqlite` queda fuera de la release: conserva su rama `master` en `7699552`, con sus ocho pruebas instrumentadas y sin workflow de CI. Este perfil no le atribuye capacidades v3 ni enlaza ramas, documentos o flujos que no existan en ese repositorio.
+
 ## Añadir un proyecto
 
 1. Documentar el repositorio con la [plantilla](PROJECT_README_TEMPLATE.md).
@@ -42,13 +48,13 @@ Agregar LinkedIn y CV solo cuando el titular facilite enlaces públicos correcto
 
 ## Próximas mejoras, por prioridad
 
+- [x] Publicar la release v3.0.0 de los tres proyectos backend y actualizar enlaces y cifras en ambos idiomas.
 - [ ] Añadir nombre profesional y LinkedIn verificados.
 - [ ] Incorporar capturas reales al inventario Android y una demostración breve de Emporio: entrada de lote, venta, descuento y movimiento.
 - [ ] Ejecutar las pruebas instrumentadas de Android en un emulador compatible y registrar la salida.
-- [ ] Publicar la release v3.0.0 de los tres proyectos backend y actualizar los enlaces si cambia alguna rama.
-- [ ] Emporio: tablero de Grafana con alertas y umbral de cobertura que bloquee el build.
-- [ ] Librería Magna: regenerar la sesión al autenticar, releer el rol desde PostgreSQL y agregar auditoría de cambios de rol.
-- [ ] Química Andina: llevar los umbrales V5/V6 a la tabla `turno` y agregar una pista de auditoría para cambios manuales.
+- [ ] Emporio: llevar las alertas a Prometheus Alertmanager y exponer la administración del catálogo en `/api/v1`.
+- [ ] Librería Magna: escribir la auditoría en la misma transacción que la operación de negocio y habilitar recuperación de cuenta sin correo saliente.
+- [ ] Química Andina: modelar vacaciones, ausencias justificadas y turnos nocturnos como reglas explícitas.
 - [ ] Inventario Android: reemplazar el hash local por una función específica de contraseñas, extraer repositorios y mover SQLite fuera del hilo principal.
 
 Estas tareas son propuestas pendientes, no funcionalidades entregadas. La presentación facilita evaluar el trabajo; la contratación depende también del encaje con el puesto, el CV y las entrevistas.

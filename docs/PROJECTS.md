@@ -1,21 +1,21 @@
 # Proyectos: problemas, decisiones y evidencia
 
-Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a archivos de la rama por defecto de cada repositorio, salvo los casos de ingeniería de los tres proyectos backend, que se publican con la release v3 y quedarán en `main` al integrarse.
+Esta página no repite el perfil. Explica **por qué** cada sistema está construido así, qué invariantes defiende y qué se puede comprobar sin confiar en la descripción. Todos los enlaces apuntan a la rama por defecto (`main`) de cada repositorio; el inventario Android conserva `master` porque no forma parte de la release v3.0.0.
 
 | Proyecto | El problema difícil | Mecanismo central | Empezar por |
 | --- | --- | --- | --- |
-| Emporio | Vender varios lotes sin sobrevender ni bloquearse entre sí | FEFO + bloqueo pesimista en orden de id + auditoría en la misma transacción | [InventoryService](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/service/InventoryService.java) |
-| Librería Magna | Sostener un producto full-stack pequeño sin ORM, framework ni build | SQL parametrizado con capas y un pipeline de seguridad explícito | [bookService](https://github.com/Sokir1/libreria-magna/blob/main/backend/services/bookService.js) |
-| Química Andina | Reglas de asistencia exactas al segundo sobre Swing y JDBC | Servicio con tiempo inyectable + un `UPDATE` condicional | [ServicioAsistencia](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioAsistencia.java) |
+| Emporio | Vender varios lotes sin sobrevender ni bloquearse entre sí, y exponer las mismas reglas por web y API | FEFO + bloqueo pesimista en orden de id + comandos inmutables + auditoría en la misma transacción | [InventoryService](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/service/InventoryService.java) |
+| Librería Magna | Sostener un producto full-stack pequeño sin ORM, framework ni build | SQL parametrizado con capas, sesión revalidada contra PostgreSQL y un pipeline de seguridad explícito | [bookService](https://github.com/Sokir1/libreria-magna/blob/main/backend/services/bookService.js) |
+| Química Andina | Reglas de asistencia exactas al segundo, ahora dependientes del turno y del calendario | Servicio con tiempo inyectable, turno y feriado consultados en la base, y un `UPDATE` condicional | [ServicioAsistencia](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioAsistencia.java) |
 | Inventario Android | Precisión decimal y movimientos atómicos en SQLite local | Gramos enteros + transacción + restricciones `CHECK` | [DBHelper](https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/main/java/com/example/sqlite/DBHelper.java) |
 
 ---
 
 ## 1. Emporio: vender sin perder la integridad del inventario
 
-**Contexto.** Sistema de ventas, bodega y vencimientos para el Emporio Frutos Secos y Quesos, en Ovalle. La interfaz web está hecha con Thymeleaf; una aplicación Windows con WinForms + WebView2 muestra esa misma web y administra el arranque local. No hay una API REST separada ni una segunda interfaz que mantener.
+**Contexto.** Sistema de ventas, bodega y vencimientos para el Emporio Frutos Secos y Quesos, en Ovalle. La interfaz web está hecha con Thymeleaf; una aplicación Windows con WinForms + WebView2 muestra esa misma web y administra el arranque local. La release v3.0.0 agrega una API REST versionada `/api/v1`, un stack opcional de observabilidad y un build que exige arquitectura, análisis estático y cobertura.
 
-**El problema.** Una venta puede necesitar varios lotes del mismo producto, con vencimientos y cantidades distintas. Dos ventas simultáneas no pueden descontar las mismas existencias, y una anulación debe devolver cada tramo a su lote original sin dejar movimientos huérfanos.
+**El problema.** Una venta puede necesitar varios lotes del mismo producto, con vencimientos y cantidades distintas. Dos ventas simultáneas no pueden descontar las mismas existencias, y una anulación debe devolver cada tramo a su lote original sin dejar movimientos huérfanos. Además, la web y la API tienen que aplicar exactamente las mismas reglas: una segunda fachada que reimplemente validaciones termina divergiendo.
 
 ### Invariantes que el código defiende
 
@@ -24,31 +24,50 @@ Esta página no repite el perfil. Explica **por qué** cada sistema está constr
 3. **Bloqueo por producto, en orden total.** Toda escritura de stock bloquea la fila del producto. En una venta con varios productos, los bloqueos se adquieren en orden ascendente de id; en la anulación se vuelven a bloquear los productos ordenados. Esa disciplina elimina la espera circular clásica entre dos ventas con productos en distinto orden.
 4. **Dinero y cantidades exactos.** `kg` admite tres decimales y `unidad` exige enteros. Los precios son montos enteros en pesos chilenos; una venta repartida entre lotes redondea una vez por producto, no por tramo.
 5. **Auditoría en la misma transacción.** Cada entrada, traslado, ajuste, cambio de calidad, venta y anulación escribe un `Movement` con lote, tipo, delta, actor, motivo, fecha y venta asociada. No existe un cambio de stock sin su movimiento.
+6. **Una sola regla, dos fachadas.** `InventoryService` recibe comandos inmutables declarados como `record` (`SellCommand`, `ReceiveLotCommand`, `CancelSaleCommand`, `TransferCommand`…). La web traduce formularios a comandos y la API recibe JSON; ninguna de las dos escribe stock por su cuenta.
 
 ### Decisiones que vale la pena mirar
 
 - **Bloqueo pesimista explícito.** `ProductRepository.lockById` declara `@Lock(LockModeType.PESSIMISTIC_WRITE)`; el servicio construye un `TreeMap` con los productos solicitados y bloquea en ese orden. La anulación usa `distinct().sorted()` antes de reponer.
-- **Paginación en SQL, no en memoria.** `InventoryQueries` usa `PageRequest` y una lista blanca de orden. El historial de movimientos se resuelve en dos fases —ids ordenados y luego filas de la página— para evitar un join pesado en cada consulta. La migración `V2` crea los índices que sostienen FEFO y los listados.
-- **Verificación sobre el código que se publica.** El módulo `verification/` compila las fuentes reales de `Backend/src/main/java` y carga las vistas de `Frontend`; no prueba una copia. Corre sobre H2 en la suite rápida y contra un contenedor `mariadb:11.4` en `MariaDbSmokeIT`.
-- **Seguridad proporcionada al despliegue.** Formularios con CSRF, `changeSessionId`, cookie de sesión `HttpOnly` + `SameSite=Lax`, límite de intentos por usuario/IP, token de venta de un solo uso contra el doble submit y un log de auditoría para login, bloqueo y cambios de clave. Una prueba por reflexión enumera cada `@RequestMapping` y falla si alguna ruta no declara su rol. Actuator expone `health`, `metrics` y `prometheus`; los dos últimos exigen ADMIN y permiten HTTP Basic para el scraper.
+- **Paginación en SQL, no en memoria.** `InventoryQueries` usa `PageRequest` y una lista blanca de orden. El historial de movimientos se resuelve en dos fases —ids ordenados y luego filas de la página— para evitar un join pesado en cada consulta. `V2` crea los índices que sostienen FEFO y los listados; `V3` agrega los `CHECK` e índices que faltaban. Flyway es la fuente del esquema y Hibernate solo lo valida.
+- **Arquitectura ejecutable.** `ArchitectureRulesTest` (ArchUnit) impide que `service`, `model` o `repository` dependan de `controller`, `web` o `api`, y que la API dependa de la capa web. Los comandos inmutables y la regla de dependencia se comprueban en el build, no solo en un diagrama.
+- **API REST con contrato.** `/api/v1` expone catálogo, alertas, ventas, movimientos, token CSRF y conciliación `sum(movements) == lot.quantity` (solo `ADMIN`). Los errores se traducen a `ProblemDetail` (`application/problem+json`, RFC 7807) y springdoc publica el contrato OpenAPI en `/v3/api-docs`, con Swagger UI protegido por sesión.
+- **Concurrencia medida, no supuesta.** `StressConcurrencyTest` ejecuta ventas cruzadas con 14 hilos, anulación concurrente con 12 y operaciones mixtas con 20; exige cero timeouts y stock/auditoría exactos. `ConcurrencyTest` cubre el caso base y `MariaDbFullFlowIT` repite el flujo contra MariaDB real.
+- **Observabilidad opcional y versionada.** El perfil `observability` de Docker Compose levanta Prometheus y Grafana con el dashboard `emporio-inventario` versionado y datasource provisionado. Actuator publica `health` (solo `status` en público), `metrics` y `prometheus`; los dos últimos exigen `ADMIN`.
+- **Calidad que rompe el build.** SpotBugs corre con `effort=Max` y `failOnError=true`, y el umbral JaCoCo falla ante una regresión de cobertura. La suite rápida incluye OWASP (`SecurityHardeningTest`) y accesibilidad (`AccessibilityWebTest`).
+
+### Números verificados de la v3.0.0
+
+| Evidencia | Resultado |
+| --- | --- |
+| Suite rápida de `verification` sobre H2 | **227+ pruebas**, 0 fallos |
+| Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT` |
+| SpotBugs (`effort=Max`) | **0 hallazgos** |
+| JaCoCo | **89,4 % de líneas** y **86,5 % de instrucciones** |
+| Estrés de concurrencia | 14–20 hilos sin timeouts ni sobreventa |
+| Documentación de release | ADR 0007–0010, `docs/RUNBOOK-INCIDENTES.md`, `README.en.md` y `docs/CASE-STUDY.md` |
 
 ### Evidencia
 
 - [InventoryService.java](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/service/InventoryService.java): FEFO, bloqueo ordenado, anulación, validaciones y auditoría.
 - [ProductRepository.java](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/repository/ProductRepository.java): `lockById` y consultas paginadas del catálogo.
-- [FefoAllocationTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/FefoAllocationTest.java), [ConcurrencyTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/ConcurrencyTest.java) y [AutorizacionTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/web/AutorizacionTest.java).
-- [Migración V1](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/resources/db/migration/V1__inventario.sql) y [V2](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/resources/db/migration/V2__indices_y_paginacion.sql).
-- [ADR 0002: JPA con bloqueo pesimista](https://github.com/Sokir1/emporio-mvp/blob/main/docs/adr/0002-jpa-con-bloqueo-pesimista.md) y [ADR 0003: FEFO y stock por lote](https://github.com/Sokir1/emporio-mvp/blob/main/docs/adr/0003-fefo-y-stock-por-lote.md).
-- [Modelo de amenazas](https://github.com/Sokir1/emporio-mvp/blob/main/docs/SEGURIDAD.md) y [caso de ingeniería completo (EN)](https://github.com/Sokir1/emporio-mvp/blob/main/docs/CASE-STUDY.md).
+- [ApiInventoryController.java](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/api/ApiInventoryController.java) y [ApiExceptionHandler.java](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/java/cl/emporio/api/ApiExceptionHandler.java): API versionada y errores RFC 7807.
+- [FefoAllocationTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/FefoAllocationTest.java), [ConcurrencyTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/ConcurrencyTest.java) y [StressConcurrencyTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/StressConcurrencyTest.java).
+- [ArchitectureRulesTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/ArchitectureRulesTest.java), [SecurityHardeningTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/web/SecurityHardeningTest.java) y [AccessibilityWebTest.java](https://github.com/Sokir1/emporio-mvp/blob/main/verification/src/test/java/cl/emporio/web/AccessibilityWebTest.java).
+- [Migración V1](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/resources/db/migration/V1__inventario.sql), [V2](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/resources/db/migration/V2__indices_y_paginacion.sql) y [V3](https://github.com/Sokir1/emporio-mvp/blob/main/Backend/src/main/resources/db/migration/V3__constraints_y_indices.sql).
+- [ADR 0002: JPA con bloqueo pesimista](https://github.com/Sokir1/emporio-mvp/blob/main/docs/adr/0002-jpa-con-bloqueo-pesimista.md), [ADR 0003: FEFO y stock por lote](https://github.com/Sokir1/emporio-mvp/blob/main/docs/adr/0003-fefo-y-stock-por-lote.md) y el resto de los [ADR 0001–0010](https://github.com/Sokir1/emporio-mvp/tree/main/docs/adr).
+- [Modelo de amenazas](https://github.com/Sokir1/emporio-mvp/blob/main/docs/SEGURIDAD.md), [observabilidad](https://github.com/Sokir1/emporio-mvp/blob/main/docs/OBSERVABILIDAD.md), [concurrencia y benchmark](https://github.com/Sokir1/emporio-mvp/blob/main/docs/CONCURRENCIA-Y-BENCHMARK.md), [runbook de incidentes](https://github.com/Sokir1/emporio-mvp/blob/main/docs/RUNBOOK-INCIDENTES.md) y [caso de ingeniería completo (EN)](https://github.com/Sokir1/emporio-mvp/blob/main/docs/CASE-STUDY.md).
+- [Dashboard de Grafana](https://github.com/Sokir1/emporio-mvp/blob/main/docker/observability/grafana/dashboards/emporio-inventario.json) y [README en inglés](https://github.com/Sokir1/emporio-mvp/blob/main/README.en.md).
 
 ### Límites y deuda visible
 
 - Las ventas son registros internos: no emiten boletas ni facturas del SII, no integran balanzas, códigos de barras ni órdenes de compra, y no aceptan devoluciones parciales.
-- No todas las listas están paginadas: catálogo, movimientos y bodega sí; la pantalla de ventas muestra las últimas 100 y el historial de producto se corta en 100.
-- El límite de intentos vive en memoria del proceso; se pierde al reiniciar y no se comparte entre instancias. No hay MFA ni recuperación de contraseña por correo.
-- Hay contadores de negocio en Actuator/Prometheus, pero no un tablero de Grafana ni alertas configuradas. La cobertura se reporta (87,5 % de líneas en la última corrida documentada) y no bloquea el build.
+- La API `/api/v1` cubre consulta, venta y conciliación; la administración de catálogo, bodega y usuarios sigue en la web.
+- La observabilidad es opcional: sin el perfil `observability` no hay tablero. Las alertas son de pantalla (reposición y vencimiento), sin notificaciones externas ni Alertmanager.
+- Una instalación atiende un negocio; las ubicaciones son lugares de bodega, no sucursales. Los roles disponibles son `ADMIN` y `VENTAS`.
+- La aplicación de escritorio es Windows: depende del paquete local, de Java y de WebView2 Runtime. La web puede ejecutarse en otro sistema operativo.
 
-**Siguiente paso concreto.** Llevar las métricas a un tablero con alertas, definir un umbral de cobertura y documentar el contrato si el sistema necesita exponer una API para terceros.
+**Siguiente paso concreto.** Exponer la administración del catálogo en `/api/v1` y llevar las alertas a Prometheus Alertmanager, con un umbral de latencia y error en el dashboard.
 
 ---
 
@@ -74,7 +93,7 @@ Si no hay fila, la respuesta es **404**, no 403. Es una decisión de divulgació
 
 `backend/app.js` es el composition root y el orden importa:
 
-1. Helmet con CSP, compresión y `cookie-parser`.
+1. Helmet con CSP estricta (`'self'`, sin CDN), compresión y `cookie-parser`.
 2. `pino-http` asigna `req.id` y el header `X-Request-Id`.
 3. Swagger UI antes del límite global, para que la documentación no consuma la cuota de la API.
 4. Límite global de 300 peticiones por IP cada 15 minutos y body parsers de 100 KB.
@@ -84,38 +103,51 @@ Si no hay fila, la respuesta es **404**, no 403. Es una decisión de divulgació
 
 El CSRF es double-submit: `GET /api/csrf-token` devuelve `{ csrfToken }` y deja la cookie `lm.csrf`; cada `POST`, `PUT`, `PATCH` y `DELETE` debe repetir el token en `x-csrf-token`. El secreto se deriva del secreto de sesión con SHA-256, y el emisor se recupera si la cookie quedó firmada con un secreto anterior. El cliente centraliza el fetch y el reintento en `frontend/js/api.js`; Swagger UI repite el mismo interceptor.
 
+La v3.0.0 agrega tres defensas que antes eran deuda: el id de sesión se **regenera** en login, registro y callback de Google; el rol y la existencia de la cuenta se **revalidan contra PostgreSQL** en cada petición protegida; y los accesos, cambios de rol y bajas quedan en `audit_logs` a través de `auditService`.
+
+### Administración: paginación, estadísticas y datos
+
+El panel de administración pagina en SQL con `scope=all` (solo `ADMIN`), expone estadísticas de lectura en `/api/books/stats` y permite exportar el catálogo a CSV/JSON e importarlo de forma masiva. La exportación neutraliza las celdas que empiezan con `=`, `+`, `-` o `@` para que la planilla no las ejecute como fórmula; la importación valida todo el lote, escribe dentro de una transacción y revierte el conjunto si una fila falla.
+
 ### Un contrato OpenAPI que se ejecuta
 
-`docs/openapi.yaml` es OpenAPI **3.1.0** con **22 operaciones en 19 rutas**. `routes/docsRoutes.js` lo lee una vez al arrancar y **rechaza el arranque** si el documento no es 3.1. Swagger UI queda en `/api/docs` y el JSON crudo en `/api/docs.json`; su interceptor pide el token CSRF para las operaciones mutantes. Una especificación que no se puede ejecutar termina desactualizada.
+`docs/openapi.yaml` es OpenAPI **3.1.0** con **26 operaciones**. `routes/docsRoutes.js` lo lee una vez al arrancar y **rechaza el arranque** si el documento no es 3.1. Swagger UI queda en `/api/docs` y el JSON crudo en `/api/docs.json`; su interceptor pide el token CSRF para las operaciones mutantes. `openapiContract.test.js` verifica que el documento y las rutas implementadas sigan coincidiendo.
 
-### Pruebas: 95 unitarias, 5 HTTP y 26 de integración
+### Observabilidad
+
+- `GET /api/health` es el liveness barato (no toca la base).
+- `GET /api/ready` ejecuta `SELECT 1` y responde `200` o `503`.
+- `GET /api/metrics` expone contadores e histogramas en formato Prometheus, protegido por sesión `ADMIN` o por `METRICS_TOKEN` (`401` sin credenciales, `403` sin rol suficiente).
+
+### Pruebas: 219 casos y 4 E2E
 
 | Capa | Ubicación | Casos | Base de datos |
 | --- | --- | ---: | --- |
-| Unitaria | `backend/test/unit/` | 95 | Ninguna; pool falso |
-| HTTP | `backend/test/http.test.js` | 5 | Ninguna; Express en proceso |
-| Integración | `backend/test/integration/` | 26 | PostgreSQL 16 real |
+| Unitaria y HTTP | `backend/test/unit/`, `backend/test/http.test.js` | 174 | Ninguna; pool falso o Express en proceso |
+| Integración | `backend/test/integration/` | 45 | PostgreSQL 16 real |
+| Navegador | `backend/test/e2e/` | 4 | `pg-mem` en memoria + Edge headless |
 
-`npm test` reporta **129 tests: 103 passing y 26 skipped** cuando no hay `TEST_DATABASE_URL`. Las pruebas unitarias usan un pool falso que registra cada `{ sql, params }`, así que pueden afirmar sobre el SQL: que el predicado de propiedad esté en `SELECT`, `UPDATE` y `DELETE`, que `ILIKE` escape `%`, o que un `sort` fuera de la lista blanca caiga al valor por defecto. La integración aplica el esquema con una huella SHA-256 y un advisory lock para que los archivos no compitan por el DDL.
+`npm test` reporta **219 tests: 174 passing y 45 skipped** cuando no hay `TEST_DATABASE_URL`; con PostgreSQL 16 real corren los 219. `npm run test:e2e` ejecuta **4/4** pruebas con Edge headless. La cobertura de la corrida sin base es **93,39 % de líneas** y **87,77 % de ramas**, con umbrales que bloquean el CI; `npm run lint` termina con **0 errores** y `tools/verificar-enlaces.mjs` valida **100/100 enlaces** en 24 archivos.
 
 ### Evidencia
 
-- [app.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/app.js) y [csrf.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/middleware/csrf.js).
+- [app.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/app.js), [csrf.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/middleware/csrf.js) y [auditService.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/services/auditService.js).
 - [bookService.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/services/bookService.js) y [sql.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/services/sql.js).
-- [openapi.yaml](https://github.com/Sokir1/libreria-magna/blob/main/docs/openapi.yaml) y [docs/API.md](https://github.com/Sokir1/libreria-magna/blob/main/docs/API.md).
-- [Pruebas unitarias](https://github.com/Sokir1/libreria-magna/tree/main/backend/test/unit) y [pruebas de integración](https://github.com/Sokir1/libreria-magna/tree/main/backend/test/integration).
-- [ADR 0002: PostgreSQL con SQL directo](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0002-postgresql-con-sql-directo.md) y [ADR 0006: estrategia de pruebas](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0006-estrategia-de-pruebas.md).
-- [Caso de ingeniería completo (EN)](https://github.com/Sokir1/libreria-magna/blob/main/docs/CASE-STUDY.md).
+- [openapi.yaml](https://github.com/Sokir1/libreria-magna/blob/main/docs/openapi.yaml), [openapiContract.test.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/test/unit/openapiContract.test.js) y [docs/API.md](https://github.com/Sokir1/libreria-magna/blob/main/docs/API.md).
+- [schemaSync.test.js](https://github.com/Sokir1/libreria-magna/blob/main/backend/test/unit/schemaSync.test.js), [pruebas unitarias](https://github.com/Sokir1/libreria-magna/tree/main/backend/test/unit) y [pruebas de integración](https://github.com/Sokir1/libreria-magna/tree/main/backend/test/integration).
+- [E2E de navegador](https://github.com/Sokir1/libreria-magna/blob/main/backend/test/e2e/app.e2e.test.js) y [docs/E2E.md](https://github.com/Sokir1/libreria-magna/blob/main/docs/E2E.md).
+- [ADR 0002: PostgreSQL con SQL directo](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0002-postgresql-con-sql-directo.md), [ADR 0007: regeneración de sesión y rol](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0007-regeneracion-sesion-y-revalidacion-rol.md), [ADR 0009: admin, export e import](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0009-paginacion-admin-export-import-transaccional.md) y [ADR 0010: observabilidad y E2E](https://github.com/Sokir1/libreria-magna/blob/main/docs/adr/0010-observabilidad-prometheus-y-pruebas-e2e.md).
+- [Runbook de operación](https://github.com/Sokir1/libreria-magna/blob/main/docs/RUNBOOK-OPERACION.md) y [caso de ingeniería completo (EN)](https://github.com/Sokir1/libreria-magna/blob/main/docs/CASE-STUDY.md).
 
 ### Límites y deuda visible
 
-- **No hay regeneración de sesión al iniciar sesión** ni relectura del rol en cada petición: el rol vive en la sesión. Es deuda registrada, no una capacidad entregada.
-- No hay tabla de auditoría; sí logs estructurados con `requestId` y redacción de cookies, tokens y contraseñas.
+- **La auditoría es best effort:** los eventos se guardan junto a la operación de negocio, pero sin transacción compartida; nunca bloquean la respuesta.
+- **Las métricas y los límites de peticiones viven en memoria** del proceso: con varias réplicas, Prometheus debe raspar cada una y los contadores no se comparten.
 - No hay recuperación de contraseña por correo, subida de archivos ni cola de trabajos. Las portadas se referencian por URL.
-- La CSP todavía permite orígenes de CDN heredados, aunque el frontend no los usa en runtime.
 - `getBooks` ejecuta `COUNT(*)` y la consulta de página por separado; bajo escrituras concurrentes el total puede no coincidir con la página. Se aceptó por el modelo de dos tablas y operaciones atómicas.
+- Quedan 13 avisos heredados de ESLint (`no-console` en el seed y `require-atomic-updates`); no son errores y no bloquean el CI.
 
-**Siguiente paso concreto.** Regenerar la sesión y releer el rol desde PostgreSQL al autenticar, agregar una tabla de auditoría para cambios de rol y limpiar la CSP.
+**Siguiente paso concreto.** Llevar la auditoría a una transacción junto con la operación de negocio y ampliar la recuperación de cuenta sin correo saliente.
 
 ---
 
@@ -123,22 +155,24 @@ El CSRF es double-submit: `GET /api/csrf-token` devuelve `{ csrfToken }` y deja 
 
 **Contexto.** Aplicación de escritorio para un caso de control de asistencia con datos ficticios: el personal marca entrada y salida, y Recursos Humanos consulta atrasos, salidas anticipadas e inasistencias. Java 21, Swing con FlatLaf, JDBC con HikariCP, MariaDB 11.4 y Flyway.
 
-**El problema.** Las reglas del caso son pequeñas pero exactas: importan el orden de las validaciones y los límites al segundo. Además, la interfaz no puede congelarse mientras se consulta la base.
+**El problema.** Las reglas del caso son pequeñas pero exactas: importan el orden de las validaciones y los límites al segundo. La v3.0.0 suma dos dimensiones que antes eran fijas: cada trabajador puede tener un turno distinto y el calendario de feriados debe rechazar marcaciones. Además, la interfaz no puede congelarse mientras se consulta la base.
 
 ### Las reglas, en orden
 
 | Momento | Orden | Regla | Efecto |
 | --- | --- | --- | --- |
 | Entrada | 1 | V4: sábado o domingo | Rechaza antes de tocar el DAO |
-| Entrada | 2 | V1: ya existe registro del día | Rechaza |
-| Entrada | 3 | V5: hora posterior a 09:30:00 | Inserta como `ATRASADA`; 09:30:00 exactas es `PUNTUAL` |
+| Entrada | 2 | Calendario: feriado en `feriado` | Rechaza |
+| Entrada | 3 | V1: ya existe registro del día | Rechaza |
+| Entrada | 4 | V5: hora posterior al inicio del turno | Inserta como `ATRASADA`; exactamente a la hora es `PUNTUAL` |
 | Salida | 1 | V4: fin de semana | Rechaza |
-| Salida | 2 | V2: no hay entrada | Rechaza |
-| Salida | 3 | V3: ya hay salida | Rechaza |
-| Salida | 4 | Salida no posterior a la entrada | Rechaza |
-| Salida | 5 | V6: hora anterior a 17:30:00 | Actualiza como `ANTICIPADA`; 17:30:00 exactas es `NORMAL` |
+| Salida | 2 | Calendario: feriado | Rechaza |
+| Salida | 3 | V2: no hay entrada | Rechaza |
+| Salida | 4 | V3: ya hay salida | Rechaza |
+| Salida | 5 | Salida no posterior a la entrada | Rechaza |
+| Salida | 6 | V6: hora anterior al fin del turno | Actualiza como `ANTICIPADA`; exactamente a la hora es `NORMAL` |
 
-El servicio recibe un `LocalDateTime` explícito en las sobrecargas de prueba y trunca a segundos, así que los límites se prueban sin depender del reloj. La interfaz llama a las versiones sin argumento, que usan `now()`.
+V5/V6 leen `turno.hora_entrada` y `turno.hora_salida` del turno asignado; si el trabajador no tiene turno, se conservan los umbrales históricos de 09:30:00 y 17:30:00. Los feriados viven en la tabla `feriado` y la migración `V5__feriados.sql` incluye 16 fechas demo de 2026. El servicio recibe un `LocalDateTime` explícito en las sobrecargas de prueba y trunca a segundos, así que los límites se prueban sin depender del reloj.
 
 ### Concurrencia sin administrador de transacciones
 
@@ -151,30 +185,43 @@ WHERE id_empleado = ? AND fecha = ? AND hora_salida IS NULL AND hora_entrada < ?
 
 Si `executeUpdate()` devuelve 0, se lanza una excepción de negocio. La base refuerza con `UNIQUE (id_empleado, fecha)` y `CHECK (hora_salida IS NULL OR hora_salida > hora_entrada)`. Es suficiente para operaciones de una sola sentencia; no reemplaza una transacción para trabajo multi-tabla, y así está documentado.
 
-### Capas, reportes y migración de contraseñas
+### Capas, reportes, auditoría y bloqueo
 
-- La UI conoce servicios y modelos; los servicios conocen interfaces DAO; las implementaciones JDBC conocen SQL y MariaDB. La única excepción consciente es `VistaAdmin`, que ejecuta reportes de solo lectura a través de `RegistroDao`.
-- Los reportes salen de las vistas `vw_reporte_atrasos`, `vw_reporte_salidas_anticipadas` y `vw_resumen_asistencia`, más una consulta de inasistencias, y se exportan a CSV.
+- La UI conoce servicios y modelos; los servicios conocen interfaces DAO; las implementaciones JDBC conocen SQL y MariaDB. `ArchitectureRulesTest` fija esa dirección y falla si aparece una dependencia inversa.
+- Los reportes salen de las vistas `vw_reporte_atrasos`, `vw_reporte_salidas_anticipadas` y `vw_resumen_asistencia`, más una consulta de inasistencias, a través de **métodos tipados** de `ServicioReportes` que aceptan un rango opcional de fechas. `VistaAdmin` ya no ejecuta SQL de reportes.
+- `ServicioAuditoria` registra accesos y altas, modificaciones o desactivaciones de personas en `auditoria_evento` (migración `V6__auditoria_eventos.sql`).
+- `ControlIntentosLogin` bloquea temporalmente el correo después de cinco intentos fallidos (quince minutos) y el login devuelve un mensaje genérico ante cualquier fallo.
 - `PasswordUtil` usa PBKDF2WithHmacSHA256 con 600 000 iteraciones, sal de 16 bytes y hash de 32 bytes. Los hashes SHA-256 históricos se verifican y, en el siguiente login exitoso, `ServicioUsuarios` los reemplaza por PBKDF2.
-- El login y la marcación corren en `SwingWorker`; los errores se muestran como diálogos en el hilo de interfaz.
+- El login y la marcación corren en un `SwingWorker` a través de `TareasUI`; los errores se muestran como diálogos en el hilo de interfaz. Los paneles y el contrato asincrónico se prueban en modo headless (`-Djava.awt.headless=true`).
+
+### Pruebas: 145 rápidas y 173 con integración
+
+| Perfil | Qué ejecuta | Total |
+| --- | --- | ---: |
+| `./mvnw clean verify` | Servicios, contraseñas, reportes, auditoría, DAO sobre H2, componentes Swing headless, migraciones y arquitectura | **145** |
+| `./mvnw clean verify -Pintegration` | Las 145 anteriores + 21 pruebas de DAO sobre H2 en modo MySQL + 7/7 de `MariaDbAsistenciaIT` con MariaDB 11.4 real (Testcontainers, Flyway `V1`–`V6`) | **173** |
+
+`MariaDbAsistenciaIT` aplica las migraciones `V1`–`V6` en un contenedor `mariadb:11.4` y valida los DAO JDBC, la migración de contraseñas a PBKDF2 y las restricciones reales. Sin Docker se omite y el perfil sigue pasando con las 166 restantes. `PasswordSecurityTest` fija el contrato PBKDF2 y `ArchitectureRulesTest` las reglas de capa; JaCoCo y SpotBugs se ejecutan en `verify`.
 
 ### Evidencia
 
 - [ServicioAsistencia.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioAsistencia.java) y [ServicioUsuarios.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioUsuarios.java).
-- [RegistroDaoJdbc.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/dao/RegistroDaoJdbc.java) y [PasswordUtil.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/util/PasswordUtil.java).
-- [ServicioAsistenciaTest.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/servicio/ServicioAsistenciaTest.java) y [PasswordUtilTest.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/util/PasswordUtilTest.java).
-- [Migraciones V1–V4](https://github.com/Sokir1/quimica-andina/tree/main/database/migrations) y [ADR 0004: PBKDF2](https://github.com/Sokir1/quimica-andina/blob/main/docs/adr/0004-pbkdf2-para-contrasenas.md).
-- [Caso de ingeniería completo (EN)](https://github.com/Sokir1/quimica-andina/blob/main/docs/CASE-STUDY.md).
+- [ServicioReportes.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioReportes.java), [ServicioAuditoria.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ServicioAuditoria.java) y [ControlIntentosLogin.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/servicio/ControlIntentosLogin.java).
+- [RegistroDaoJdbc.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/dao/RegistroDaoJdbc.java), [TareasUI.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/ui/TareasUI.java) y [PasswordUtil.java](https://github.com/Sokir1/quimica-andina/blob/main/src/main/java/cl/quimicaandina/asistencia/util/PasswordUtil.java).
+- [ServicioAsistenciaTest.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/servicio/ServicioAsistenciaTest.java), [ArchitectureRulesTest.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/ArchitectureRulesTest.java), [PasswordSecurityTest.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/util/PasswordSecurityTest.java) y [MariaDbAsistenciaIT.java](https://github.com/Sokir1/quimica-andina/blob/main/src/test/java/cl/quimicaandina/asistencia/dao/MariaDbAsistenciaIT.java).
+- [Migraciones V1–V6](https://github.com/Sokir1/quimica-andina/tree/main/database/migrations), incluida [V5__feriados.sql](https://github.com/Sokir1/quimica-andina/blob/main/database/migrations/V5__feriados.sql) y [V6__auditoria_eventos.sql](https://github.com/Sokir1/quimica-andina/blob/main/database/migrations/V6__auditoria_eventos.sql).
+- [ADR 0006: reglas por turno y feriados](https://github.com/Sokir1/quimica-andina/blob/main/docs/adr/0006-reglas-por-turno-y-calendario-feriados.md), [ADR 0007: reportes y auditoría](https://github.com/Sokir1/quimica-andina/blob/main/docs/adr/0007-servicio-reportes-tipado-y-auditoria.md), [ADR 0008: SwingWorker](https://github.com/Sokir1/quimica-andina/blob/main/docs/adr/0008-swingworker-fuera-del-edt.md) y [ADR 0009: Testcontainers](https://github.com/Sokir1/quimica-andina/blob/main/docs/adr/0009-pruebas-integracion-mariadb-testcontainers.md).
+- [Runbook de operación](https://github.com/Sokir1/quimica-andina/blob/main/docs/RUNBOOK-OPERACION.md), [guía de pruebas](https://github.com/Sokir1/quimica-andina/blob/main/docs/PRUEBAS.md), [caso de ingeniería completo (EN)](https://github.com/Sokir1/quimica-andina/blob/main/docs/CASE-STUDY.md) y [README en inglés](https://github.com/Sokir1/quimica-andina/blob/main/README.en.md).
 
 ### Límites y deuda visible
 
-- Los umbrales de 09:30 y 17:30 son fijos por definición del caso. La tabla `turno` guarda horarios por trabajador y se usa en asignación y reportes, pero **todavía no reemplaza esos umbrales**.
-- Feriados, turnos nocturnos, horas extra, nómina y biometría están fuera de alcance.
-- No hay bloqueo por intentos fallidos ni pista de auditoría de cambios de empleado; el caso no los pedía y el README los lista como deuda.
+- Las reglas ya respetan turnos y feriados, pero **vacaciones, ausencias justificadas y turnos nocturnos** requieren reglas y datos que el caso no define; nómina, remuneraciones y biometría siguen fuera de alcance.
 - La suite rápida de DAO corre sobre H2 en modo MySQL; la integración con MariaDB real requiere Docker y no forma parte del ciclo corto.
-- No hay pruebas automatizadas de la interfaz Swing; las capturas se generan en modo headless desde los paneles reales.
+- Las pruebas de interfaz son de componentes y de contrato asincrónico en modo headless; no automatizan una ventana Swing completa.
+- La autenticación es local (correo y contraseña); no hay SSO, MFA ni recuperación de contraseña por correo.
+- No hay un administrador de transacciones para operaciones multi-tabla; la concurrencia crítica se resuelve con `UPDATE` condicional y restricciones de la base.
 
-**Siguiente paso concreto.** Llevar V5/V6 a `turno`, agregar una transacción explícita cuando aparezcan operaciones multi-tabla y construir una pista de auditoría para cambios manuales.
+**Siguiente paso concreto.** Modelar vacaciones y ausencias justificadas como reglas explícitas y agregar una transacción cuando aparezcan operaciones que toquen más de una tabla.
 
 ---
 
@@ -219,7 +266,7 @@ No pido que confíes en los números: los comandos están en cada repositorio.
 
 ```bash
 # Emporio: suite rápida (H2) + JaCoCo
-./mvnw -f verification/pom.xml verify
+./mvnw -f verification/pom.xml clean verify
 
 # Emporio: integración con MariaDB 11.4 (requiere Docker)
 ./mvnw -f verification/pom.xml verify -Dgroups=mariadb-it -DexcludedGroups=
@@ -231,15 +278,18 @@ cd backend && npm ci && npm test
 export TEST_DATABASE_URL='postgres://postgres:test@127.0.0.1:55433/libreria_it'
 npm run test:integration
 
-# Química Andina: 41 unitarias, cobertura y SpotBugs; -Pintegration agrega 9 de DAO
-./mvnw verify
-./mvnw verify -Pintegration
+# Librería Magna: E2E de navegador con Edge headless
+npm run test:e2e
+
+# Química Andina: 145 rápidas; -Pintegration suma 21 H2 + 7 MariaDB
+./mvnw clean verify
+./mvnw clean verify -Pintegration
 
 # Inventario Android: 8 pruebas instrumentadas (requieren emulador o dispositivo)
 # La rama master no tiene workflow de CI configurado.
 ./gradlew connectedDebugAndroidTest
 ```
 
-Los conteos que aparecen en el perfil salen de estas suites: **157** en Emporio, **129** en Magna, **50** en Química Andina (41 unitarias + 9 de DAO) y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
+Los conteos que aparecen en el perfil salen de estas suites: **227+** en Emporio, **219** en Magna más **4/4** E2E, **145** rápidas y **173** con integración en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
 
 [Volver al perfil](../README.md) · [Versión en inglés del perfil](../README.en.md)
