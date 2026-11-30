@@ -2,21 +2,24 @@
 
 ## Estructura
 
-El perfil usa Markdown y una cabecera SVG alojada en el propio repositorio. No requiere servidor, generador ni servicios externos de estadísticas. El texto alternativo y la presentación textual permiten leer el contenido aunque no se cargue la imagen.
+El perfil usa Markdown y recursos alojados en el propio repositorio. No requiere servidor, generador ni servicios externos de estadísticas. El texto alternativo y la presentación textual permiten leer el contenido aunque no se cargue una imagen.
 
 | Archivo | Uso |
 | --- | --- |
-| `README.md` | Presentación principal en español, cuatro proyectos y prácticas de ingeniería |
-| `README.en.md` | Versión completa en inglés, con la misma evidencia y los mismos enlaces |
-| `assets/header.svg` | Identidad visual; editar el nombre aquí y en los dos README |
+| `README.md` | Presentación breve en español, cuatro proyectos y enlace a la verificación |
+| `README.en.md` | Versión breve en inglés, con los mismos proyectos y enlaces |
+| `assets/header.svg` | Identidad visual de respaldo; los README ya no la incrustan |
+| `docs/VERIFICACION.md` | Cifras medidas: comando, commit, fecha y alcance de cada suite |
 | `docs/PROJECTS.md` | Problema, invariantes, decisiones, evidencia y límites por proyecto |
 | `docs/PROJECT_README_TEMPLATE.md` | Plantilla para documentar nuevos repositorios |
 
 ## Estado de la release v3.0.0
 
-Los tres proyectos backend publican la release v3.0.0 ([Emporio](https://github.com/Sokir1/emporio-mvp/releases/tag/v3.0.0), [Librería Magna](https://github.com/Sokir1/libreria-magna/releases/tag/v3.0.0) y [Química Andina](https://github.com/Sokir1/quimica-andina/releases/tag/v3.0.0)) y las cifras de este perfil salen de sus suites: **232** pruebas rápidas y **5** de integración en Emporio, **219** tests más **4/4** E2E en Librería Magna, y **145** pruebas rápidas y **173** con integración en Química Andina. Los enlaces, comandos y límites se mantienen sincronizados entre `README.md`, `README.en.md` y `docs/PROJECTS.md`.
+Los tres proyectos backend publican la release v3.0.0 ([Emporio](https://github.com/Sokir1/emporio-mvp/releases/tag/v3.0.0), [Librería Magna](https://github.com/Sokir1/libreria-magna/releases/tag/v3.0.0) y [Química Andina](https://github.com/Sokir1/quimica-andina/releases/tag/v3.0.0)). Las cifras del perfil salen de las suites medidas el 2026-11-30: la tabla con comando, commit, cobertura e integración pendiente está en [VERIFICACION.md](VERIFICACION.md). Los enlaces, comandos y límites se mantienen sincronizados entre `README.md`, `README.en.md`, `docs/PROJECTS.md` y esa página.
 
 `comercializadora-angel-inventario-sqlite` queda fuera de la release: conserva su rama `master` en `7699552`, con sus ocho pruebas instrumentadas y sin workflow de CI. Este perfil no le atribuye capacidades v3 ni enlaza ramas, documentos o flujos que no existan en ese repositorio.
+
+Las capturas y tablas de ejemplo no usan datos de terceros. **Química Andina trabaja con datos ficticios de demostración** (nombres, RUN y correos inventados): no corresponden a personas reales, y cualquier captura de su panel debe llevar esa aclaración visible.
 
 ## Añadir un proyecto
 

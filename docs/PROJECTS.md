@@ -40,10 +40,10 @@ Esta página no repite el perfil. Explica **por qué** cada sistema está constr
 
 | Evidencia | Resultado |
 | --- | --- |
-| Suite rápida de `verification` sobre H2 | **232 pruebas**, 0 fallos |
-| Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT` |
+| Suite rápida de `verification` sobre H2 | **271 pruebas**, 0 fallos |
+| Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT`; no re-ejecutadas en la línea base de 2026-11-30 |
 | SpotBugs (`effort=Max`) | **0 hallazgos** |
-| JaCoCo | **89,4 % de líneas** y **86,5 % de instrucciones** |
+| JaCoCo | **90,63 % de líneas** (1.645/1.815) y **88,05 % de instrucciones** (11.037/12.535) |
 | Estrés de concurrencia | 14–20 hilos sin timeouts ni sobreventa |
 | Documentación de release | ADR 0007–0010, `docs/RUNBOOK-INCIDENTES.md`, `README.en.md` y `docs/CASE-STUDY.md` |
 
@@ -111,7 +111,7 @@ El panel de administración pagina en SQL con `scope=all` (solo `ADMIN`), expone
 
 ### Un contrato OpenAPI que se ejecuta
 
-`docs/openapi.yaml` es OpenAPI **3.1.0** con **26 operaciones**. `routes/docsRoutes.js` lo lee una vez al arrancar y **rechaza el arranque** si el documento no es 3.1. Swagger UI queda en `/api/docs` y el JSON crudo en `/api/docs.json`; su interceptor pide el token CSRF para las operaciones mutantes. `openapiContract.test.js` verifica que el documento y las rutas implementadas sigan coincidiendo.
+`docs/openapi.yaml` es OpenAPI **3.1.0** con **38 operaciones**. `routes/docsRoutes.js` lo lee una vez al arrancar y **rechaza el arranque** si el documento no es 3.1. Swagger UI queda en `/api/docs` y el JSON crudo en `/api/docs.json`; su interceptor pide el token CSRF para las operaciones mutantes. `openapiContract.test.js` verifica que el documento y las rutas implementadas sigan coincidiendo.
 
 ### Observabilidad
 
@@ -119,15 +119,15 @@ El panel de administración pagina en SQL con `scope=all` (solo `ADMIN`), expone
 - `GET /api/ready` ejecuta `SELECT 1` y responde `200` o `503`.
 - `GET /api/metrics` expone contadores e histogramas en formato Prometheus, protegido por sesión `ADMIN` o por `METRICS_TOKEN` (`401` sin credenciales, `403` sin rol suficiente).
 
-### Pruebas: 219 casos y 4 E2E
+### Pruebas: 376 casos (316 + 60) y 4 E2E
 
 | Capa | Ubicación | Casos | Base de datos |
 | --- | --- | ---: | --- |
-| Unitaria y HTTP | `backend/test/unit/`, `backend/test/http.test.js` | 174 | Ninguna; pool falso o Express en proceso |
-| Integración | `backend/test/integration/` | 45 | PostgreSQL 16 real |
+| Unitaria y HTTP | `backend/test/unit/`, `backend/test/http.test.js` | 316 | Ninguna; pool falso o Express en proceso |
+| Integración | `backend/test/integration/` | 60 | PostgreSQL 16 real |
 | Navegador | `backend/test/e2e/` | 4 | `pg-mem` en memoria + Edge headless |
 
-`npm test` reporta **219 tests: 174 passing y 45 skipped** cuando no hay `TEST_DATABASE_URL`; con PostgreSQL 16 real corren los 219. `npm run test:e2e` ejecuta **4/4** pruebas con Edge headless. La cobertura de la corrida sin base es **93,39 % de líneas** y **87,77 % de ramas**, con umbrales que bloquean el CI; `npm run lint` termina con **0 errores** y `tools/verificar-enlaces.mjs` valida **100/100 enlaces** en 24 archivos.
+`npm test` reporta **376 tests: 316 passing y 60 skipped** cuando no hay `TEST_DATABASE_URL`; con PostgreSQL 16 real corren los 376. `npm run test:e2e` ejecuta **4/4** pruebas con Edge headless. La cobertura de la corrida sin base es **95,38 % de líneas** y **87,65 % de ramas**, con umbrales que bloquean el CI; `npm run lint` termina con **0 errores** y `tools/verificar-enlaces.mjs` valida **100/100 enlaces** en 24 archivos.
 
 ### Evidencia
 
@@ -194,14 +194,14 @@ Si `executeUpdate()` devuelve 0, se lanza una excepción de negocio. La base ref
 - `PasswordUtil` usa PBKDF2WithHmacSHA256 con 600 000 iteraciones, sal de 16 bytes y hash de 32 bytes. Los hashes SHA-256 históricos se verifican y, en el siguiente login exitoso, `ServicioUsuarios` los reemplaza por PBKDF2.
 - El login y la marcación corren en un `SwingWorker` a través de `TareasUI`; los errores se muestran como diálogos en el hilo de interfaz. Los paneles y el contrato asincrónico se prueban en modo headless (`-Djava.awt.headless=true`).
 
-### Pruebas: 145 rápidas y 173 con integración
+### Pruebas: 189
 
 | Perfil | Qué ejecuta | Total |
 | --- | --- | ---: |
-| `./mvnw clean verify` | Servicios, contraseñas, reportes, auditoría, DAO sobre H2, componentes Swing headless, migraciones y arquitectura | **145** |
-| `./mvnw clean verify -Pintegration` | Las 145 anteriores + 21 pruebas de DAO sobre H2 en modo MySQL + 7/7 de `MariaDbAsistenciaIT` con MariaDB 11.4 real (Testcontainers, Flyway `V1`–`V6`) | **173** |
+| `./mvnw clean verify` | Servicios, contraseñas, reportes, auditoría, DAO sobre H2, componentes Swing headless, migraciones y arquitectura | **189** |
+| `./mvnw clean verify -Pintegration` | Las 189 anteriores + `MariaDbAsistenciaIT` con MariaDB 11.4 real (Testcontainers, Flyway `V1`–`V6`) | no ejecutado en esta ronda |
 
-`MariaDbAsistenciaIT` aplica las migraciones `V1`–`V6` en un contenedor `mariadb:11.4` y valida los DAO JDBC, la migración de contraseñas a PBKDF2 y las restricciones reales. Sin Docker se omite y el perfil sigue pasando con las 166 restantes. `PasswordSecurityTest` fija el contrato PBKDF2 y `ArchitectureRulesTest` las reglas de capa; JaCoCo y SpotBugs se ejecutan en `verify`.
+`MariaDbAsistenciaIT` aplica las migraciones `V1`–`V6` en un contenedor `mariadb:11.4` y valida los DAO JDBC, la migración de contraseñas a PBKDF2 y las restricciones reales. Sin Docker se omite. `PasswordSecurityTest` fija el contrato PBKDF2 y `ArchitectureRulesTest` las reglas de capa; JaCoCo y SpotBugs se ejecutan en `verify`.
 
 ### Evidencia
 
@@ -281,7 +281,7 @@ npm run test:integration
 # Librería Magna: E2E de navegador con Edge headless
 npm run test:e2e
 
-# Química Andina: 145 rápidas; -Pintegration suma 21 H2 + 7 MariaDB
+# Química Andina: 189 rápidas; -Pintegration suma MariaDB
 ./mvnw clean verify
 ./mvnw clean verify -Pintegration
 
@@ -290,6 +290,6 @@ npm run test:e2e
 ./gradlew connectedDebugAndroidTest
 ```
 
-Los conteos que aparecen en el perfil salen de estas suites: **232** en Emporio, **219** en Magna más **4/4** E2E, **145** rápidas y **173** con integración en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
+Los conteos que aparecen en el perfil salen de estas suites y están fechados en [VERIFICACION.md](VERIFICACION.md) (2026-11-30): **271** en Emporio, **376** en Magna (316 ejecutadas + 60 omitidas) más **4/4** E2E, **189** en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
 
 [Volver al perfil](../README.md) · [Versión en inglés del perfil](../README.en.md)

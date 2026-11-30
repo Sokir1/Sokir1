@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 268" width="880" height="268" role="img" aria-labelledby="dm-title dm-desc">
+  <title id="dm-title">Modelo de datos de Comercializadora Ángel: producto, movimiento y proveedor</title>
+  <desc id="dm-desc">Diagrama propio, sin captura de pantalla. Cada movimiento enlaza un producto con stock en gramos enteros y un proveedor. Persistencia local en SQLite con restricciones CHECK.</desc>
+  <defs>
+    <style>
+      .dm-kicker { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; fill: #8a8a80; }
+      .dm-name { font-family: var(--serif, ui-serif, Georgia, Cambria, "Times New Roman", serif); font-size: 21px; fill: #141414; }
+      .dm-detail { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 11px; fill: #5b5b57; }
+      .dm-fk { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 10.5px; letter-spacing: 0.2px; fill: #5b5b57; }
+      .dm-note { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 13px; letter-spacing: 0.6px; fill: #141414; }
+      .dm-edge { stroke: #8a8a80; stroke-width: 1.2; fill: none; }
+    </style>
+    <marker id="dm-arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#8a2f2b"/>
+    </marker>
+  </defs>
+
+  <g class="dm-table dm-producto">
+    <rect x="18" y="40" width="196" height="100" rx="2" fill="#fffefb" stroke="#dad7cf"/>
+    <text class="dm-kicker" x="116" y="65" text-anchor="middle">tabla</text>
+    <text class="dm-name" x="116" y="98" text-anchor="middle">producto</text>
+    <text class="dm-detail" x="116" y="120" text-anchor="middle">stock_g INTEGER</text>
+  </g>
+
+  <g class="dm-table dm-movimiento">
+    <rect x="342" y="40" width="196" height="100" rx="2" fill="#fffefb" stroke="#dad7cf"/>
+    <text class="dm-kicker" x="440" y="65" text-anchor="middle">tabla</text>
+    <text class="dm-name" x="440" y="98" text-anchor="middle">movimiento</text>
+    <text class="dm-detail" x="440" y="120" text-anchor="middle">entrada · salida</text>
+  </g>
+
+  <g class="dm-table dm-proveedor">
+    <rect x="666" y="40" width="196" height="100" rx="2" fill="#fffefb" stroke="#dad7cf"/>
+    <text class="dm-kicker" x="764" y="65" text-anchor="middle">tabla</text>
+    <text class="dm-name" x="764" y="98" text-anchor="middle">proveedor</text>
+    <text class="dm-detail" x="764" y="120" text-anchor="middle">alta de productos</text>
+  </g>
+
+  <g class="dm-links">
+    <path class="dm-edge" d="M222 90 H332" marker-end="url(#dm-arrow)"/>
+    <text class="dm-fk" x="277" y="80" text-anchor="middle">producto_id</text>
+    <path class="dm-edge" d="M546 90 H656" marker-end="url(#dm-arrow)"/>
+    <text class="dm-fk" x="601" y="80" text-anchor="middle">proveedor_id</text>
+  </g>
+
+  <g class="dm-note">
+    <rect x="246" y="176" width="392" height="44" rx="2" fill="#f1e7e4" stroke="#8a2f2b" stroke-opacity="0.35"/>
+    <circle cx="292" cy="198" r="9" fill="#8a2f2b"/>
+    <path d="M287.4 198.2 L290.7 201.4 L297 194.6" fill="none" stroke="#fffefb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="dm-note" x="312" y="203">SQLite · gramos enteros · CHECK</text>
+  </g>
+</svg>
