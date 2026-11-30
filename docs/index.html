@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leander Rodriguez Maluenda — Desarrollador de software</title>
+<meta name="description" content="Portafolio de Leander Rodriguez Maluenda, desarrollador de software en Ovalle, Chile: cuatro proyectos con pruebas, cobertura, ADR y límites verificables.">
+<link rel="canonical" href="https&#58;//sokir1.github.io/Sokir1/">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Leander Rodriguez Maluenda — Desarrollador de software">
+<meta property="og:description" content="Cuatro proyectos con pruebas, cobertura, ADR y límites verificables. Ovalle, Chile.">
+<meta property="og:url" content="https://sokir1.github.io/Sokir1/">
+<meta property="og:image" content="https://sokir1.github.io/Sokir1/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leander Rodriguez Maluenda, desarrollador de software de Ovalle, Chile, y sus cuatro proyectos.">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#proyectos">Saltar a los proyectos</a>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <p class="eyebrow">Ovalle, Chile</p>
+    <h1>Leander Rodriguez Maluenda</h1>
+    <p class="role">Desarrollador de software</p>
+    <p class="phrase">Sistemas con datos que no pueden fallar: el punto donde el producto se vuelve difícil.</p>
+    <p class="actions">
+      <a class="button" href="#proyectos">Ver proyectos</a>
+      <a class="button button-ghost" href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md">Verificación</a>
+    </p>
+    <ul class="proofs">
+      <li><strong>3</strong> releases v3.0.0</li>
+      <li><strong>29</strong> ADR</li>
+      <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>271</strong> pruebas en Emporio</a></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="index" aria-label="Índice de proyectos">
+  <div class="wrap">
+    <p class="index-label">Índice</p>
+    <ol>
+      <li><a href="#emporio"><span>01</span> Emporio</a></li>
+      <li><a href="#libreria"><span>02</span> Librería Magna</a></li>
+      <li><a href="#quimica"><span>03</span> Química Andina</a></li>
+      <li><a href="#angel"><span>04</span> Ángel</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main id="proyectos">
+
+  <article class="project" id="emporio">
+    <div class="wrap project-grid">
+      <header class="project-head">
+        <p class="kicker"><span class="num">01</span> Ventas, bodega y vencimientos</p>
+        <h2>Emporio</h2>
+        <p class="problem">Vender el último lote sin sobreventa ni stock negativo.</p>
+        <p class="mechanism">FEFO por vencimiento y bloqueo pesimista en orden de id; la web y la API comparten las reglas de stock.</p>
+      </header>
+      <figure class="project-figure">
+        <img src="assets/img/emporio.webp" width="1200" height="750" alt="Catálogo de Emporio: tabla de productos con existencias en kilogramos, nivel de stock y bodega asignada.">
+        <figcaption>Catálogo con existencias por bodega.</figcaption>
+      </figure>
+      <div class="project-actions">
+        <ul class="metrics">
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>271</strong> pruebas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>90,63 %</strong> de líneas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>0</strong> SpotBugs</a></li>
+        </ul>
+        <p class="limit">Ventas internas: no emite boletas ni facturas del SII.</p>
+        <p class="links"><a href="https://github.com/Sokir1/emporio-mvp">Repositorio</a> · <a href="https://github.com/Sokir1/emporio-mvp/blob/main/docs/CASE-STUDY.md">Caso de estudio</a></p>
+        <details>
+          <summary>Ficha técnica</summary>
+          <p>Java 21 · Spring Boot 3.5 · MariaDB 11.4 · Flyway · Thymeleaf · WebView2. ADR 0001–0010.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+
+  <article class="project" id="libreria">
+    <div class="wrap project-grid">
+      <header class="project-head">
+        <p class="kicker"><span class="num">02</span> Biblioteca personal full-stack</p>
+        <h2>Librería Magna</h2>
+        <p class="problem">Catálogo, progreso y usuarios con propiedad y roles por petición.</p>
+        <p class="mechanism">Express y PostgreSQL con SQL parametrizado; sesión revalidada y CSRF, con auditoría de login y roles.</p>
+      </header>
+      <figure class="project-figure">
+        <img src="assets/img/libreria.webp" width="1200" height="750" alt="Panel de Librería Magna: 14 libros registrados, calificación promedio y gráficos de estado de lectura.">
+        <figcaption>Panel con catálogo, progreso y valoraciones.</figcaption>
+      </figure>
+      <div class="project-actions">
+        <ul class="metrics">
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>376</strong> pruebas (316 + 60)</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>95,38 %</strong> de líneas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>0</strong> errores ESLint</a></li>
+        </ul>
+        <p class="limit">Sin recuperación de contraseña por correo ni subida de archivos.</p>
+        <p class="links"><a href="https://github.com/Sokir1/libreria-magna">Repositorio</a> · <a href="https://github.com/Sokir1/libreria-magna/blob/main/docs/CASE-STUDY.md">Caso de estudio</a></p>
+        <details>
+          <summary>Ficha técnica</summary>
+          <p>Node.js 22/24 · Express 4 · PostgreSQL 16 · HTML/CSS/JS sin framework. ADR 0001–0010.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+
+  <article class="project" id="quimica">
+    <div class="wrap project-grid">
+      <header class="project-head">
+        <p class="kicker"><span class="num">03</span> Asistencia con reglas exactas</p>
+        <h2>Química Andina</h2>
+        <p class="problem">Un segundo tarde ya es atraso; uno antes, anticipada.</p>
+        <p class="mechanism">Reglas V1–V6 con turnos y feriados sobre Swing, JDBC y MariaDB; la comparación es exacta al segundo.</p>
+      </header>
+      <figure class="project-figure">
+        <img src="assets/img/quimica.webp" width="1200" height="750" alt="Panel de administración de Química Andina con la tabla de empleados, turnos y áreas; captura con datos de demostración ficticios, no corresponden a personas reales.">
+        <figcaption>Captura con datos de demostración ficticios; no corresponden a personas reales.</figcaption>
+      </figure>
+      <div class="project-actions">
+        <ul class="metrics">
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>189</strong> pruebas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>61,37 %</strong> de líneas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>0</strong> fallos</a></li>
+        </ul>
+        <p class="limit">Datos ficticios; sin nómina, vacaciones ni turnos nocturnos.</p>
+        <p class="links"><a href="https://github.com/Sokir1/quimica-andina">Repositorio</a> · <a href="https://github.com/Sokir1/quimica-andina/blob/main/docs/CASE-STUDY.md">Caso de estudio</a></p>
+        <details>
+          <summary>Ficha técnica</summary>
+          <p>Java 21 · Swing + FlatLaf 3.8 · JDBC + HikariCP · MariaDB 11.4 · Flyway. ADR 0001–0009.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+
+  <article class="project" id="angel">
+    <div class="wrap project-grid">
+      <header class="project-head">
+        <p class="kicker"><span class="num">04</span> Inventario Android offline</p>
+        <h2>Comercializadora Ángel</h2>
+        <p class="problem">Inventario en el dispositivo, sin backend ni sincronización.</p>
+        <p class="mechanism">SQLite local: stock en gramos enteros y movimientos atómicos.</p>
+      </header>
+      <figure class="project-figure project-figure--diagram">
+        <img src="assets/img/android.svg" width="880" height="268" alt="Diagrama del modelo de datos de Comercializadora Ángel: cada movimiento enlaza un producto (stock en gramos enteros) con un proveedor; nota SQLite, gramos enteros y CHECK.">
+        <figcaption>Diagrama del esquema; sin captura.</figcaption>
+      </figure>
+      <div class="project-actions">
+        <ul class="metrics">
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>8</strong> pruebas instrumentadas</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>0</strong> workflows de CI</a></li>
+          <li><a href="https://github.com/Sokir1/Sokir1/blob/main/docs/VERIFICACION.md"><strong>7699552</strong> master</a></li>
+        </ul>
+        <p class="limit">Fuera de la release v3.0.0, sin CI, rama master.</p>
+        <p class="links"><a href="https://github.com/Sokir1/comercializadora-angel-inventario-sqlite">Repositorio</a> · <a href="https://github.com/Sokir1/comercializadora-angel-inventario-sqlite/blob/master/app/src/androidTest/java/com/example/sqlite/InventarioDatabaseTest.java">Prueba instrumentada</a></p>
+        <details>
+          <summary>Ficha técnica</summary>
+          <p>Java 11 · Android SDK 37 · SQLite · Material Components. Las pruebas requieren emulador o dispositivo.</p>
+        </details>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<section class="principles" id="principios">
+  <div class="wrap">
+    <p class="eyebrow">Principios</p>
+    <ul>
+      <li>
+        <h2>Integridad</h2>
+        <p>Restricciones en la base, migraciones versionadas y auditoría en la misma operación.</p>
+      </li>
+      <li>
+        <h2>Concurrencia</h2>
+        <p>Bloqueo en orden total y pruebas de estrés con hilos reales.</p>
+      </li>
+      <li>
+        <h2>Límites</h2>
+        <p>Cada ficha declara lo que el proyecto no hace.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="about" id="sobre-mi">
+  <div class="wrap">
+    <p class="eyebrow">Sobre mí</p>
+    <p class="about-text">Desarrollador de software en Ovalle, Chile. Trabajo backend, full-stack y mobile con Java, Spring Boot, Node.js, PostgreSQL y SQLite. Me interesa el punto donde el producto se vuelve difícil: dos ventas por el último lote, una salida que no puede dejar stock negativo, una regla exacta al segundo. Documento cada decisión con ADR, pruebas y límites visibles. Busco un rol backend, full-stack o mobile para hacerme cargo de ese tipo de sistemas.</p>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="wrap">
+    <p class="eyebrow">Contacto</p>
+    <p class="contact-line">¿Te sirve el trabajo? Escríbeme a <a href="mailto:leanderleander19@gmail.com">leanderleander19@gmail.com</a> o revisa el código en <a href="https://github.com/Sokir1">GitHub</a>.</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Proyectos de portafolio, no sistemas en producción.</p>
+    <p class="colophon">Sin JavaScript ni fuentes externas. © 2026 Leander Rodriguez Maluenda.</p>
+  </div>
+</footer>
+</body>
+</html>
