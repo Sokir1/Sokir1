@@ -8,14 +8,19 @@ El perfil usa Markdown y recursos alojados en el propio repositorio. No requiere
 | --- | --- |
 | `README.md` | Presentación breve en español, cuatro proyectos y enlace a la verificación |
 | `README.en.md` | Versión breve en inglés, con los mismos proyectos y enlaces |
+| `docs/index.html` | Sitio estático editorial del portafolio (GitHub Pages, 0 JS, 0 fuentes externas) |
+| `docs/assets/styles.css` | Hoja de estilos del sitio (papel cálido, grilla 12 columnas, modo impresión) |
+| `docs/assets/img/*.webp` | Tres capturas reales recortadas a 1200×750 (relación 16:10, decisión de diseño) |
+| `docs/assets/og.png` | Tarjeta OpenGraph 1200×630 para vista previa social |
+| `docs/.nojekyll` | Desactiva el procesamiento Jekyll en GitHub Pages |
 | `assets/header.svg` | Identidad visual de respaldo; los README ya no la incrustan |
-| `docs/VERIFICACION.md` | Cifras medidas: comando, commit, fecha y alcance de cada suite |
+| `docs/VERIFICACION.md` | Fuente única de cifras medidas: comando, commit, fecha y alcance de cada suite |
 | `docs/PROJECTS.md` | Problema, invariantes, decisiones, evidencia y límites por proyecto |
 | `docs/PROJECT_README_TEMPLATE.md` | Plantilla para documentar nuevos repositorios |
 
 ## Estado de la release v3.0.0
 
-Los tres proyectos backend publican la release v3.0.0 ([Emporio](https://github.com/Sokir1/emporio-mvp/releases/tag/v3.0.0), [Librería Magna](https://github.com/Sokir1/libreria-magna/releases/tag/v3.0.0) y [Química Andina](https://github.com/Sokir1/quimica-andina/releases/tag/v3.0.0)). Las cifras del perfil salen de las suites medidas el 2026-11-30: la tabla con comando, commit, cobertura e integración pendiente está en [VERIFICACION.md](VERIFICACION.md). Los enlaces, comandos y límites se mantienen sincronizados entre `README.md`, `README.en.md`, `docs/PROJECTS.md` y esa página.
+Los tres proyectos backend publican la release v3.0.0 ([Emporio](https://github.com/Sokir1/emporio-mvp/releases/tag/v3.0.0), [Librería Magna](https://github.com/Sokir1/libreria-magna/releases/tag/v3.0.0) y [Química Andina](https://github.com/Sokir1/quimica-andina/releases/tag/v3.0.0)). Las cifras del perfil salen de las suites medidas el 2026-12-01: la tabla con comando, commit, cobertura e integración pendiente está en [VERIFICACION.md](VERIFICACION.md). Las tres capturas WebP del sitio conservan el recorte **1200×750 (16:10)** por decisión editorial. Los enlaces, comandos y límites se mantienen sincronizados entre `README.md`, `README.en.md`, `docs/index.html`, `docs/PROJECTS.md` y `docs/VERIFICACION.md`.
 
 `comercializadora-angel-inventario-sqlite` queda fuera de la release: conserva su rama `master` en `7699552`, con sus ocho pruebas instrumentadas y sin workflow de CI. Este perfil no le atribuye capacidades v3 ni enlaza ramas, documentos o flujos que no existan en ese repositorio.
 
@@ -34,7 +39,7 @@ Las capturas y tablas de ejemplo no usan datos de terceros. **Química Andina tr
 
 Las herramientas GitHub disponibles permiten editar archivos, pero no modificar la biografía, los enlaces sociales, los repositorios fijados ni los detalles About. Propuestas listas para aplicar desde la interfaz:
 
-**Nombre:** usar el nombre profesional que decida el titular. Por ahora se conserva Sokir1.
+**Nombre:** `Leander Rodriguez Maluenda` (ya publicado en los README y el sitio; actualizar también el campo Name del perfil de GitHub).
 
 **Biografía propuesta:** `Desarrollo backend y datos con Java, Spring Boot, SQL y Node.js | Portafolio con pruebas, CI y ADR | Ovalle, Chile.`
 
@@ -52,7 +57,8 @@ Agregar LinkedIn y CV solo cuando el titular facilite enlaces públicos correcto
 ## Próximas mejoras, por prioridad
 
 - [x] Publicar la release v3.0.0 de los tres proyectos backend y actualizar enlaces y cifras en ambos idiomas.
-- [ ] Añadir nombre profesional y LinkedIn verificados.
+- [x] Publicar el nombre profesional (`Leander Rodriguez Maluenda`) en los README y en el sitio estático.
+- [ ] Añadir enlace verificado de LinkedIn y CV cuando corresponda.
 - [ ] Incorporar capturas reales al inventario Android y una demostración breve de Emporio: entrada de lote, venta, descuento y movimiento.
 - [ ] Ejecutar las pruebas instrumentadas de Android en un emulador compatible y registrar la salida.
 - [ ] Emporio: llevar las alertas a Prometheus Alertmanager y exponer la administración del catálogo en `/api/v1`.

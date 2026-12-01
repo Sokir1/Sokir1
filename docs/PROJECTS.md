@@ -36,14 +36,14 @@ Esta página no repite el perfil. Explica **por qué** cada sistema está constr
 - **Observabilidad opcional y versionada.** El perfil `observability` de Docker Compose levanta Prometheus y Grafana con el dashboard `emporio-inventario` versionado y datasource provisionado. Actuator publica `health` (solo `status` en público), `metrics` y `prometheus`; los dos últimos exigen `ADMIN`.
 - **Calidad que rompe el build.** SpotBugs corre con `effort=Max` y `failOnError=true`, y el umbral JaCoCo falla ante una regresión de cobertura. La suite rápida incluye OWASP (`SecurityHardeningTest`) y accesibilidad (`AccessibilityWebTest`).
 
-### Números verificados de la v3.0.0
+### Números verificados (baseline 2026-12-01; v3.0.0 publicó 232 pruebas)
 
 | Evidencia | Resultado |
 | --- | --- |
-| Suite rápida de `verification` sobre H2 | **271 pruebas**, 0 fallos |
-| Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT`; no re-ejecutadas en la línea base de 2026-11-30 |
+| Suite rápida de `verification` sobre H2 | **276 pruebas**, 0 fallos |
+| Integración con MariaDB 11.4 real | **5 pruebas** con Testcontainers, incluida `MariaDbFullFlowIT`; no re-ejecutadas localmente (corren en CI) |
 | SpotBugs (`effort=Max`) | **0 hallazgos** |
-| JaCoCo | **90,63 % de líneas** (1.645/1.815) y **88,05 % de instrucciones** (11.037/12.535) |
+| JaCoCo | **90,87 % de líneas** (1.682/1.851) y **88,37 % de instrucciones** (11.229/12.707) |
 | Estrés de concurrencia | 14–20 hilos sin timeouts ni sobreventa |
 | Documentación de release | ADR 0007–0010, `docs/RUNBOOK-INCIDENTES.md`, `README.en.md` y `docs/CASE-STUDY.md` |
 
@@ -119,15 +119,15 @@ El panel de administración pagina en SQL con `scope=all` (solo `ADMIN`), expone
 - `GET /api/ready` ejecuta `SELECT 1` y responde `200` o `503`.
 - `GET /api/metrics` expone contadores e histogramas en formato Prometheus, protegido por sesión `ADMIN` o por `METRICS_TOKEN` (`401` sin credenciales, `403` sin rol suficiente).
 
-### Pruebas: 376 casos (316 + 60) y 4 E2E
+### Pruebas: 385 casos (323 + 62) y 11 E2E declaradas
 
 | Capa | Ubicación | Casos | Base de datos |
 | --- | --- | ---: | --- |
-| Unitaria y HTTP | `backend/test/unit/`, `backend/test/http.test.js` | 316 | Ninguna; pool falso o Express en proceso |
-| Integración | `backend/test/integration/` | 60 | PostgreSQL 16 real |
-| Navegador | `backend/test/e2e/` | 4 | `pg-mem` en memoria + Edge headless |
+| Unitaria y HTTP | `backend/test/unit/`, `backend/test/http.test.js` | 323 | Ninguna; pool falso o Express en proceso |
+| Integración | `backend/test/integration/` | 62 | PostgreSQL 16 real |
+| Navegador | `backend/test/e2e/` | 11 | `pg-mem` en memoria + Edge headless |
 
-`npm test` reporta **376 tests: 316 passing y 60 skipped** cuando no hay `TEST_DATABASE_URL`; con PostgreSQL 16 real corren los 376. `npm run test:e2e` ejecuta **4/4** pruebas con Edge headless. La cobertura de la corrida sin base es **95,38 % de líneas** y **87,65 % de ramas**, con umbrales que bloquean el CI; `npm run lint` termina con **0 errores** y `tools/verificar-enlaces.mjs` valida **100/100 enlaces** en 24 archivos.
+`npm test` reporta **385 tests: 323 passing y 62 skipped** cuando no hay `TEST_DATABASE_URL`; con PostgreSQL 16 real corren los 385. La suite E2E declara **11 pruebas** con Edge headless (no ejecutadas en la corrida local del 2026-12-01). La cobertura de la corrida sin base es **95,04 % de líneas** y **87,56 % de ramas**, con umbrales que bloquean el CI; `npm run lint` termina con **0 errores** y `tools/verificar-enlaces.mjs` valida **100/100 enlaces** en 24 archivos.
 
 ### Evidencia
 
@@ -145,7 +145,7 @@ El panel de administración pagina en SQL con `scope=all` (solo `ADMIN`), expone
 - **Las métricas y los límites de peticiones viven en memoria** del proceso: con varias réplicas, Prometheus debe raspar cada una y los contadores no se comparten.
 - No hay recuperación de contraseña por correo, subida de archivos ni cola de trabajos. Las portadas se referencian por URL.
 - `getBooks` ejecuta `COUNT(*)` y la consulta de página por separado; bajo escrituras concurrentes el total puede no coincidir con la página. Se aceptó por el modelo de dos tablas y operaciones atómicas.
-- Quedan 13 avisos heredados de ESLint (`no-console` en el seed y `require-atomic-updates`); no son errores y no bloquean el CI.
+- Quedan 14 avisos heredados de ESLint (`no-console` en el seed y `require-atomic-updates`); no son errores y no bloquean el CI.
 
 **Siguiente paso concreto.** Llevar la auditoría a una transacción junto con la operación de negocio y ampliar la recuperación de cuenta sin correo saliente.
 
@@ -194,12 +194,12 @@ Si `executeUpdate()` devuelve 0, se lanza una excepción de negocio. La base ref
 - `PasswordUtil` usa PBKDF2WithHmacSHA256 con 600 000 iteraciones, sal de 16 bytes y hash de 32 bytes. Los hashes SHA-256 históricos se verifican y, en el siguiente login exitoso, `ServicioUsuarios` los reemplaza por PBKDF2.
 - El login y la marcación corren en un `SwingWorker` a través de `TareasUI`; los errores se muestran como diálogos en el hilo de interfaz. Los paneles y el contrato asincrónico se prueban en modo headless (`-Djava.awt.headless=true`).
 
-### Pruebas: 189
+### Pruebas: 192 rápidas (222 con `-Pintegration`)
 
 | Perfil | Qué ejecuta | Total |
 | --- | --- | ---: |
-| `./mvnw clean verify` | Servicios, contraseñas, reportes, auditoría, DAO sobre H2, componentes Swing headless, migraciones y arquitectura | **189** |
-| `./mvnw clean verify -Pintegration` | Las 189 anteriores + `MariaDbAsistenciaIT` con MariaDB 11.4 real (Testcontainers, Flyway `V1`–`V6`) | no ejecutado en esta ronda |
+| `./mvnw clean verify` | Servicios, contraseñas, reportes, auditoría, DAO sobre H2, componentes Swing headless, migraciones y arquitectura | **192** |
+| `./mvnw clean verify -Pintegration` | Las 192 anteriores + 23 DAO H2 + 7 `MariaDbAsistenciaIT` con MariaDB 11.4 real (Testcontainers, Flyway `V1`–`V6`) | no ejecutado localmente (corre en CI) |
 
 `MariaDbAsistenciaIT` aplica las migraciones `V1`–`V6` en un contenedor `mariadb:11.4` y valida los DAO JDBC, la migración de contraseñas a PBKDF2 y las restricciones reales. Sin Docker se omite. `PasswordSecurityTest` fija el contrato PBKDF2 y `ArchitectureRulesTest` las reglas de capa; JaCoCo y SpotBugs se ejecutan en `verify`.
 
@@ -281,7 +281,7 @@ npm run test:integration
 # Librería Magna: E2E de navegador con Edge headless
 npm run test:e2e
 
-# Química Andina: 189 rápidas; -Pintegration suma MariaDB
+# Química Andina: 192 rápidas; -Pintegration suma 23 DAO H2 + 7 MariaDB (222)
 ./mvnw clean verify
 ./mvnw clean verify -Pintegration
 
@@ -290,6 +290,6 @@ npm run test:e2e
 ./gradlew connectedDebugAndroidTest
 ```
 
-Los conteos que aparecen en el perfil salen de estas suites y están fechados en [VERIFICACION.md](VERIFICACION.md) (2026-11-30): **271** en Emporio, **376** en Magna (316 ejecutadas + 60 omitidas) más **4/4** E2E, **189** en Química Andina, y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
+Los conteos que aparecen en el perfil salen de estas suites y están fechados en [VERIFICACION.md](VERIFICACION.md) (2026-12-01): **276** en Emporio, **385** en Magna (323 ejecutadas + 62 omitidas; 11 E2E declaradas), **192** en Química Andina (222 con `-Pintegration`), y **8 instrumentadas** en Android, que sigue en su rama `master` sin CI. Cuando un número cambie, el comando sigue siendo la fuente de verdad.
 
 [Volver al perfil](../README.md) · [Versión en inglés del perfil](../README.en.md)
