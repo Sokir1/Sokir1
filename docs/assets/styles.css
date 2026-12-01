@@ -65,6 +65,8 @@ summary:focus-visible {
 
 .skip:focus { top: 12px; }
 
+.skip:hover { color: var(--paper); }
+
 .eyebrow,
 .kicker,
 .index-label,
@@ -75,12 +77,23 @@ summary,
 .site-footer {
   font-family: var(--mono);
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .eyebrow { color: var(--muted); }
+
+.hero-status {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
 
 /* Hero */
 
@@ -274,6 +287,16 @@ summary,
   grid-row: 2;
 }
 
+.project--text-only .project-head {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+}
+
+.project--text-only .project-actions {
+  grid-column: 7 / span 6;
+  grid-row: 1;
+}
+
 .kicker { color: var(--muted); }
 
 .kicker .num {
@@ -329,11 +352,6 @@ summary,
   font-family: var(--mono);
   font-size: 14px;
   line-height: 1.45;
-}
-
-.project-figure--diagram img {
-  padding: 18px;
-  background: var(--surface);
 }
 
 .metrics {
@@ -448,7 +466,7 @@ details p {
   border-top: 1px solid var(--ink);
 }
 
-.principles h2 {
+.principles h3 {
   font-family: var(--serif);
   font-size: 24px;
   font-weight: 400;
@@ -542,13 +560,13 @@ details p {
 /* Responsive */
 
 @media (max-width: 900px) {
-  .hero { padding-top: 72px; }
-
   .project { padding: 64px 0; }
 
   .project-head,
   .project-figure,
-  .project-actions {
+  .project-actions,
+  .project--text-only .project-head,
+  .project--text-only .project-actions {
     grid-column: 1 / -1;
     grid-row: auto;
   }
@@ -580,8 +598,6 @@ details p {
 
   .hero h1 { font-size: 48px; }
 
-  .phrase { font-size: 24px; }
-
   .proofs li {
     flex: 1 1 100%;
     min-width: 0;
@@ -609,7 +625,7 @@ details p {
 
   .metrics strong { min-width: 108px; }
 
-  .contact-line { font-size: 18px; }
+  .contact-line { font-size: 22px; }
 
   .site-footer .wrap { flex-direction: column; }
 }
@@ -642,6 +658,4 @@ details p {
   .project-figure img { max-width: 100%; }
 
   a { color: #000; text-decoration: none; }
-
-  details > * { display: block; }
 }
